@@ -1,7 +1,22 @@
-// ============================================================================
-// SCHOOL MANAGEMENT ERP — CLEAN CONSOLIDATED CONTROLLER (PART 1 OF 4)
-// ============================================================================
 
+// Interface View Component Target Elements
+const chatbotPanel = document.getElementById('school-chatbot');
+const chatLauncherBtn = document.getElementById('chat-launcher-btn');
+const chatMinimizeBtn = document.getElementById('chat-minimize-btn');
+
+// Minimize action click event handler
+chatMinimizeBtn.addEventListener('click', () => {
+    chatbotPanel.style.display = 'none';
+    chatLauncherBtn.style.display = 'flex';
+});
+
+// Re-open action click event handler
+chatLauncherBtn.addEventListener('click', () => {
+    chatLauncherBtn.style.display = 'none';
+    chatbotPanel.style.display = 'flex';
+});
+
+// SCHOOL MANAGEMENT ERP — CLEAN CONSOLIDATED CONTROLLER (PART 1 OF 4)
 const sanitize = (str) => {
   const div = document.createElement('div');
   div.textContent = String(str ?? '');
@@ -1312,3 +1327,64 @@ if (activeAccount) {
   document.querySelector('.app-shell')?.classList.remove('hidden');
   document.getElementById('loginModal')?.classList.add('hidden');
 }
+// Chatbot Logic Initialization
+const chatForm = document.getElementById('chat-form');
+const chatInput = document.getElementById('chat-input');
+const chatMessages = document.getElementById('chat-messages');
+
+// Replace with your actual free key from Google AI Studio
+const GEMINI_API_KEY = "YOUR_FREE_GEMINI_API_KEY_HERE"; 
+
+// Secure Chatbot Event Submission
+chatForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const query = chatInput.value.trim();
+    if (!query) return;
+
+    appendMessage(query, 'user');
+    chatInput.value = '';
+
+    const dynamicAppContent = document.body.innerText || "";
+
+    try {
+        // Calls your secure backend function instead of exposing keys in the browser
+        const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                query: query,
+                context: dynamicAppContent
+            })
+        });
+
+        const data = await response.json();
+        if (data.answer) {
+            appendMessage(data.answer, 'ai');
+        } else {
+            appendMessage("Configuration error. Check your environment settings.", 'ai');
+        }
+    } catch (error) {
+        appendMessage("System offline. Please try again later.", 'ai');
+    }
+});
+
+
+function appendMessage(text, sender) {
+    const bubble = document.createElement('div');
+    bubble.textContent = text;
+    bubble.style.padding = '8px';
+    bubble.style.borderRadius = '6px';
+    bubble.style.maxWidth = '85%';
+    bubble.style.fontSize = '13px';
+    
+    if (sender === 'user') {
+        bubble.style.background = '#dcfce7';
+        bubble.style.alignSelf = 'flex-end';
+    } else {
+        bubble.style.background = '#e2e8f0';
+        bubble.style.alignSelf = 'flex-start';
+    }
+    chatMessages.appendChild(bubble);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
