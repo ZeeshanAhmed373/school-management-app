@@ -1349,7 +1349,7 @@ const chatInput = document.getElementById('chat-input');
 const chatMessages = document.getElementById('chat-messages');
 
 
-// Secure Chatbot Event Submission
+// Secure Chatbot Event Submission with Live Diagnostics
 chatForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const query = chatInput.value.trim();
@@ -1361,7 +1361,6 @@ chatForm.addEventListener('submit', async (e) => {
     const dynamicAppContent = document.body.innerText || "";
 
     try {
-        // Calls your secure backend function instead of exposing keys in the browser
         const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1372,16 +1371,19 @@ chatForm.addEventListener('submit', async (e) => {
         });
 
         const data = await response.json();
-        if (data.answer) {
+        
+        if (response.ok && data.answer) {
             appendMessage(data.answer, 'ai');
         } else {
-            appendMessage("Configuration error. Check your environment settings.", 'ai');
+            // Displays the real, uncensored backend error message on screen
+            const errorMsg = data.error || "Unknown server response error.";
+            const errorDetails = data.details ? JSON.stringify(data.details) : "";
+            appendMessage(`Backend Error: ${errorMsg} ${errorDetails}`, 'ai');
         }
     } catch (error) {
-        appendMessage("System offline. Please try again later.", 'ai');
+        appendMessage("Network failure. Connection to serverless route failed.", 'ai');
     }
 });
-
 
 function appendMessage(text, sender) {
     const bubble = document.createElement('div');
