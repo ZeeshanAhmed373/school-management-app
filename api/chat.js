@@ -1,8 +1,5 @@
-// api/chat.js - Ultra-Stable Traditional CommonJS Syntax for Vercel
-const { GoogleGenAI } = require("@google/genai");
-
+// api/chat.js - Stable Native HTTP Fetch targeting the robust v1beta endpoint
 module.exports = async function handler(req, res) {
-    // Enable Cross-Origin Resource Sharing if needed
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method not allowed' });
     }
@@ -15,28 +12,37 @@ module.exports = async function handler(req, res) {
 
     const { query, context } = req.body;
 
-    // Safely initialize the official Google AI Engine via traditional instance creation
-    const ai = new GoogleGenAI({ apiKey: apiKey });
-
-    const systemInstruction = `
+    const userPrompt = `
 You are the official AI Assistant for this School Management App. 
 Answer the user's question accurately using short, professional sentences. 
 Base your response strictly on the live application dashboard text context provided below.
+
+User Question: "${query}"
+
+Live Application Context:
+${context}
     `.trim();
 
     try {
-        const response = await ai.models.generateContent({
-            model: "gemini-1.5-flash",
-            contents: `User Question: "${query}" \n\nLive Application Context:\n${context}`,
-            config: { systemInstruction }
+        // Direct call to the v1beta endpoint which universally supports all free studio keys
+        const response = await fetch(`https://googleapis.com{apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: userPrompt }] }]
+            })
         });
 
-        if (response && response.text) {
-            return res.status(200).json({ answer: response.text });
+        const data = await response.json();
+        
+        // Safely parse through Google's nested data array structure
+        if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
+            const aiAnswer = data.candidates[0].content.parts[0].text;
+            return res.status(200).json({ answer: aiAnswer });
         } else {
-            return res.status(500).json({ error: 'Empty text returned from AI engine.' });
+            return res.status(500).json({ error: 'Unexpected API response structure.', details: data });
         }
     } catch (error) {
-        return res.status(500).json({ error: 'Google AI Engine connection error.', details: error.message });
+        return res.status(500).json({ error: 'Failed to communicate with AI engine.', details: error.message });
     }
 };
