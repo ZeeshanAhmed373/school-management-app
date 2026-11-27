@@ -1323,17 +1323,22 @@ applyBranding();
 renderWaveChart('earning');
 applyRoleDashboard();
 switchView('dashboard');
-if (activeAccount) {
-  document.querySelector('.app-shell')?.classList.remove('hidden');
-  document.getElementById('loginModal')?.classList.add('hidden');
-}
+    if (activeAccount) {
+        document.querySelector('.app-shell').classList.remove('hidden');
+        document.getElementById('loginModal').classList.add('hidden');
+        
+        // Remove the CSS class to cleanly reveal the chatbot widget upon login
+        const chatbotWrapper = document.getElementById('chatbot-wrapper');
+        if (chatbotWrapper) {
+            chatbotWrapper.classList.remove('chatbot-hidden-state');
+        }
+    }
+
 // Chatbot Logic Initialization
 const chatForm = document.getElementById('chat-form');
 const chatInput = document.getElementById('chat-input');
 const chatMessages = document.getElementById('chat-messages');
 
-// Replace with your actual free key from Google AI Studio
-const GEMINI_API_KEY = "YOUR_FREE_GEMINI_API_KEY_HERE"; 
 
 // Secure Chatbot Event Submission
 chatForm.addEventListener('submit', async (e) => {

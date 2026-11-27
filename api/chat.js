@@ -1,10 +1,8 @@
-// api/chat.js - Runs securely on Vercel's serverless environment
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method not allowed' });
     }
 
-    // This securely reads your key from Vercel / local environment variables
     const apiKey = process.env.GEMINI_API_KEY; 
     
     if (!apiKey) {
@@ -26,8 +24,14 @@ export default async function handler(req, res) {
         });
 
         const data = await response.json();
-        const aiAnswer = data.candidates[0].content.parts[0].text;
-        return res.status(200).json({ answer: aiAnswer });
+        
+        // Target index [0] to extract text values safely from Google arrays
+        if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
+            const aiAnswer = data.candidates[0].content.parts[0].text;
+            return res.status(200).json({ answer: aiAnswer });
+        } else {
+            return res.status(500).json({ error: 'Unexpected API response structure.', details: data });
+        }
     } catch (error) {
         return res.status(500).json({ error: 'Failed to communicate with AI engine.' });
     }

@@ -420,3 +420,9 @@ body {
   }
   .no-print, button { display: none !important; }
 }
+/* Unconditional override to hide elements from view state */
+.chatbot-hidden-state {
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
