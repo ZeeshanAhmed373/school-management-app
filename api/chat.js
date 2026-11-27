@@ -1,4 +1,3 @@
-// api/chat.js - Stable Content Payload Parsing for Gemini 1.5 Flash
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method not allowed' });
@@ -12,7 +11,6 @@ export default async function handler(req, res) {
 
     const { query, context } = req.body;
 
-    // Create a clean, structured conversational prompt for Google
     const userPrompt = `
 You are the official AI Assistant for this School Management App. 
 Answer the user's question accurately using short, professional sentences. 
@@ -25,9 +23,13 @@ ${context}
     `.trim();
 
     try {
-        const response = await fetch(`https://googleapis.com{apiKey}`, {
+        // Updated URL format to perfectly match modern Gemini v1 Keys
+        const response = await fetch(`https://googleapis.com`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey // Passes the key securely through headers instead of public URL strings
+            },
             body: JSON.stringify({
                 contents: [{ 
                     parts: [{ text: userPrompt }] 
@@ -37,7 +39,7 @@ ${context}
 
         const data = await response.json();
         
-        // Safely extract the generated reply text from Google's response object structure
+        // Safely extract text from the response payload object
         if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
             const aiAnswer = data.candidates[0].content.parts[0].text;
             return res.status(200).json({ answer: aiAnswer });
