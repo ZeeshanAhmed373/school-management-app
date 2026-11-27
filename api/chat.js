@@ -1,4 +1,4 @@
-// api/chat.js - Perfect Array Parsing for Gemini Response Structure
+// api/chat.js - Accurate Array Structure Parsing for Gemini Response
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method not allowed' });
@@ -19,14 +19,14 @@ export default async function handler(req, res) {
             body: JSON.stringify({
                 contents: [{ parts: [{ text: query }] }],
                 systemInstruction: {
-                    parts: [{ text: `You are a professional school system AI assistant. Answer user queries accurately. Base answers strictly on this application layout context: \n\n${context}` }]
+                    parts: [{ text: `You are a professional school system AI assistant. Answer user queries accurately using clear, short sentences. Base answers strictly on this application layout context: \n\n${context}` }]
                 }
             })
         });
 
         const data = await response.json();
         
-        // Corrected with [0] brackets to read Google's array structure perfectly
+        // Corrected index access paths to extract data safely from Google's arrays
         if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
             const aiAnswer = data.candidates[0].content.parts[0].text;
             return res.status(200).json({ answer: aiAnswer });
