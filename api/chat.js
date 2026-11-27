@@ -1,3 +1,6 @@
+// api/chat.js - Powered by the official @google/genai SDK wrapper
+import { GoogleGenAI } from "@google/genai";
+
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method not allowed' });
@@ -11,42 +14,30 @@ export default async function handler(req, res) {
 
     const { query, context } = req.body;
 
-    const userPrompt = `
+    // Initialize the official Google AI Engine
+    const ai = new GoogleGenAI({ apiKey: apiKey });
+
+    const systemInstruction = `
 You are the official AI Assistant for this School Management App. 
 Answer the user's question accurately using short, professional sentences. 
 Base your response strictly on the live application dashboard text context provided below.
-
-User Question: "${query}"
-
-Live Application Context:
-${context}
     `.trim();
 
     try {
-        // Updated URL format to perfectly match modern Gemini v1 Keys
-        const response = await fetch(`https://googleapis.com`, {
-            method: 'POST',
-            headers: { 
-                'Content-Type': 'application/json',
-                'x-goog-api-key': apiKey // Passes the key securely through headers instead of public URL strings
-            },
-            body: JSON.stringify({
-                contents: [{ 
-                    parts: [{ text: userPrompt }] 
-                }]
-            })
+        // Official, secure generation function
+        const response = await ai.models.generateContent({
+            model: "gemini-1.5-flash",
+            contents: `User Question: "${query}" \n\nLive Application Context:\n${context}`,
+            config: { systemInstruction }
         });
 
-        const data = await response.json();
-        
-        // Safely extract text from the response payload object
-        if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
-            const aiAnswer = data.candidates[0].content.parts[0].text;
-            return res.status(200).json({ answer: aiAnswer });
+        if (response && response.text) {
+            return res.status(200).json({ answer: response.text });
         } else {
-            return res.status(500).json({ error: 'Unexpected response layout format.', details: data });
+            return res.status(500).json({ error: 'Empty text returned from AI engine.' });
         }
     } catch (error) {
-        return res.status(500).json({ error: 'Failed to establish connection with AI engine.' });
+        // Output the direct error details to screen if anything fails
+        return res.status(500).json({ error: 'Google AI Engine connection error.', details: error.message });
     }
 }
