@@ -1,4 +1,4 @@
-// api/chat.js - Accurate Array Structure Parsing for Gemini Response
+// api/chat.js - Verified Array Index Parsing for Gemini 1.5 Flash
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method not allowed' });
@@ -26,7 +26,7 @@ export default async function handler(req, res) {
 
         const data = await response.json();
         
-        // Corrected index access paths to extract data safely from Google's arrays
+        // Fixed: Added [0] to correctly extract the response from Google's array structure
         if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
             const aiAnswer = data.candidates[0].content.parts[0].text;
             return res.status(200).json({ answer: aiAnswer });
