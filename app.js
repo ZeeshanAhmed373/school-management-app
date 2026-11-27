@@ -1323,16 +1323,25 @@ applyBranding();
 renderWaveChart('earning');
 applyRoleDashboard();
 switchView('dashboard');
-    if (activeAccount) {
+        if (activeAccount) {
         document.querySelector('.app-shell').classList.remove('hidden');
         document.getElementById('loginModal').classList.add('hidden');
         
-        // Remove the CSS class to cleanly reveal the chatbot widget upon login
+        // Wait for components to finish mounting, then strip the hiding utility state class
+        window.addEventListener('DOMContentLoaded', () => {
+            const chatbotWrapper = document.getElementById('chatbot-wrapper');
+            if (chatbotWrapper) {
+                chatbotWrapper.classList.remove('chatbot-hidden-state');
+            }
+        });
+        
+        // Immediate fallback check if layout elements are already fully drawn
         const chatbotWrapper = document.getElementById('chatbot-wrapper');
         if (chatbotWrapper) {
             chatbotWrapper.classList.remove('chatbot-hidden-state');
         }
     }
+
 
 // Chatbot Logic Initialization
 const chatForm = document.getElementById('chat-form');

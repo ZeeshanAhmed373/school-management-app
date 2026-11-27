@@ -1,3 +1,4 @@
+// api/chat.js - Perfect Array Parsing for Gemini Response Structure
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method not allowed' });
@@ -25,7 +26,7 @@ export default async function handler(req, res) {
 
         const data = await response.json();
         
-        // Target index [0] to extract text values safely from Google arrays
+        // Corrected with [0] brackets to read Google's array structure perfectly
         if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
             const aiAnswer = data.candidates[0].content.parts[0].text;
             return res.status(200).json({ answer: aiAnswer });
