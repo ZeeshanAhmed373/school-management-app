@@ -1349,7 +1349,7 @@ const chatInput = document.getElementById('chat-input');
 const chatMessages = document.getElementById('chat-messages');
 
 
-// Secure Chatbot Event Submission with Live Diagnostics
+// Clean Secure Chatbot Event Submission
 chatForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const query = chatInput.value.trim();
@@ -1361,6 +1361,7 @@ chatForm.addEventListener('submit', async (e) => {
     const dynamicAppContent = document.body.innerText || "";
 
     try {
+        // Clear destination routing targeting your Vercel serverless folder
         const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1375,15 +1376,14 @@ chatForm.addEventListener('submit', async (e) => {
         if (response.ok && data.answer) {
             appendMessage(data.answer, 'ai');
         } else {
-            // Displays the real, uncensored backend error message on screen
             const errorMsg = data.error || "Unknown server response error.";
-            const errorDetails = data.details ? JSON.stringify(data.details) : "";
-            appendMessage(`Backend Error: ${errorMsg} ${errorDetails}`, 'ai');
+            appendMessage(`Backend Error: ${errorMsg}`, 'ai');
         }
     } catch (error) {
         appendMessage("Network failure. Connection to serverless route failed.", 'ai');
     }
 });
+
 
 function appendMessage(text, sender) {
     const bubble = document.createElement('div');
