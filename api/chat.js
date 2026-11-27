@@ -1,7 +1,8 @@
-// api/chat.js - Powered by the official @google/genai SDK wrapper
-import { GoogleGenAI } from "@google/genai";
+// api/chat.js - Ultra-Stable Traditional CommonJS Syntax for Vercel
+const { GoogleGenAI } = require("@google/genai");
 
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
+    // Enable Cross-Origin Resource Sharing if needed
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method not allowed' });
     }
@@ -14,7 +15,7 @@ export default async function handler(req, res) {
 
     const { query, context } = req.body;
 
-    // Initialize the official Google AI Engine
+    // Safely initialize the official Google AI Engine via traditional instance creation
     const ai = new GoogleGenAI({ apiKey: apiKey });
 
     const systemInstruction = `
@@ -24,7 +25,6 @@ Base your response strictly on the live application dashboard text context provi
     `.trim();
 
     try {
-        // Official, secure generation function
         const response = await ai.models.generateContent({
             model: "gemini-1.5-flash",
             contents: `User Question: "${query}" \n\nLive Application Context:\n${context}`,
@@ -37,7 +37,6 @@ Base your response strictly on the live application dashboard text context provi
             return res.status(500).json({ error: 'Empty text returned from AI engine.' });
         }
     } catch (error) {
-        // Output the direct error details to screen if anything fails
         return res.status(500).json({ error: 'Google AI Engine connection error.', details: error.message });
     }
-}
+};
