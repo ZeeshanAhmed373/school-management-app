@@ -1,4 +1,6 @@
-// api/chat.js - Stable Native HTTP Fetch targeting the robust v1beta endpoint
+// api/chat.js - Powered by Axios for Bulletproof Serverless Connections
+const axios = require("axios");
+
 module.exports = async function handler(req, res) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method not allowed' });
@@ -24,18 +26,16 @@ ${context}
     `.trim();
 
     try {
-        // Direct call to the v1beta endpoint which universally supports all free studio keys
-        const response = await fetch(`https://googleapis.com{apiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: [{ parts: [{ text: userPrompt }] }]
-            })
+        // Direct, robust POST request using Axios to the v1beta endpoint
+        const response = await axios.post(`https://googleapis.com{apiKey}`, {
+            contents: [{ parts: [{ text: userPrompt }] }]
+        }, {
+            headers: { 'Content-Type': 'application/json' }
         });
 
-        const data = await response.json();
+        const data = response.data;
         
-        // Safely parse through Google's nested data array structure
+        // Safely parse through Google's nested data structure layout parameters
         if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
             const aiAnswer = data.candidates[0].content.parts[0].text;
             return res.status(200).json({ answer: aiAnswer });
@@ -43,6 +43,8 @@ ${context}
             return res.status(500).json({ error: 'Unexpected API response structure.', details: data });
         }
     } catch (error) {
-        return res.status(500).json({ error: 'Failed to communicate with AI engine.', details: error.message });
+        // Catch and output structural or network issues transparently
+        const errorMessage = error.response && error.response.data ? JSON.stringify(error.response.data) : error.message;
+        return res.status(500).json({ error: 'Google AI Engine connection error.', details: errorMessage });
     }
 };
