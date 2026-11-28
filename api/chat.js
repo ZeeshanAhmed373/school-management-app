@@ -1,5 +1,5 @@
 // api/chat.js - Vercel serverless function (Node 18+, no dependencies)
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 const URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 
 module.exports = async function handler(req, res) {
