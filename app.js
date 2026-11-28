@@ -901,11 +901,15 @@ const initFeeAutomation = () => {
 // PART 4B-1 — NAVIGATION ROUTING & GLOBAL CLICK DELEGATION
 // ============================================================================
 
-const switchView = (view) => {
-  if (view === 'fees-view' && activeAccount && activeAccount.role === 'teacher') {
-    showToast('🔒 Access Denied: Teachers do not have permission to view Fee Management.');
-    return switchView('dashboard');
-  }
+    if (view === 'fees-view' && activeAccount && activeAccount.role === 'teacher') {
+        // --- BYPASS FILTER ON SALARY CARD TOGGLE EVENTS ---
+        if (window.event && window.event.target && (window.event.target.id === 'toggle-salary-visibility-btn' || window.event.target.closest('#toggle-salary-visibility-btn'))) {
+            return; // Stops the access denied loop instantly and allows the toggle to run
+        }
+        showToast('Access Denied: Teachers do not have permission to view Fee Management.');
+        return switchView('dashboard');
+    }
+
 
   document.querySelectorAll('.nav-item[data-view]').forEach((n) => {
     n.classList.toggle('active', n.dataset.view === view);
@@ -1013,20 +1017,25 @@ const switchView = (view) => {
       ).join('');
       if (sel.value) renderReportCard(sel.value);
     }
-    } else if (view === 'fees-view' && feesSec) {
-    feesSec.classList.remove('hidden');
-    feesSec.style.display = 'block';
-    initFeeAutomation();
-  } else if (view === 'permissions-view' && permSec) {
-    permSec.classList.remove('hidden');
-    permSec.style.display = 'block';
-    renderPermissionsWorkspace();
-  }
-};
+            } else if (view === 'fees-view') {
+            if (activeAccount && activeAccount.role === 'teacher') {
+                if (window.event && window.event.target && (window.event.target.id === 'toggle-salary-visibility-btn' || window.event.target.closest('#toggle-salary-visibility-btn'))) {
+                    return; 
+                }
+                            if (feesSec) {
+                feesSec.classList.remove('hidden');
+                feesSec.style.display = 'block';
+                if (typeof initFeeAutomation === 'function') initFeeAutomation();
+            }
+        } else if (view === 'permissions-view' && permSec) {
+            permSec.classList.remove('hidden');
+            permSec.style.display = 'block';
+            if (typeof renderPermissionsWorkspace === 'function') renderPermissionsWorkspace();
+        }
+    };
 
-document.addEventListener('click', (e) => {
-  const navBtn = e.target.closest('.nav-item[data-view]');
-  if (navBtn) return switchView(navBtn.dataset.view);
+    document.addEventListener('click', (e) => {
+        const navBtn = e.target.closest('.nav-item[data-view]');
 
   if (e.target.closest('[data-action="print"]')) return window.print();
   const closePanelBtn = e.target.closest('[data-action="close-panel"]');
@@ -1601,4 +1610,3 @@ window.launchDirectStudentDossier = function(studentId) {
 
     alert(`== Complete Student Record Dossier ==\n\nName: ${student.name}\nID: ${student.id}\nGrade Level: ${student.gradeOnly || student.grade || 'N/A'}\nFee Ledger Status: ${student.feeStatus}\nAcademic History Score: ${student.score}%\nEnrollment Term: Present Session 2026–27\n\n[Past Historical Logs]: Admitted successfully into system cloud cluster logs without errors.`);
 };
-
