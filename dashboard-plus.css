@@ -1,0 +1,57 @@
+/* dashboard-plus.css - load AFTER style.css */
+
+/* Let JS tilt work (original animation fill locked transform) */
+.kpi-card, .panel { animation-fill-mode: backwards; }
+.kpi-card { cursor: pointer; will-change: transform; }
+.kpi-card:hover { box-shadow: 0 18px 40px rgba(2, 132, 199, 0.28); }
+.panel:hover { box-shadow: 0 16px 36px rgba(15, 23, 42, 0.12); }
+
+/* Welcome strip */
+.welcome-strip {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 14px 18px; margin-bottom: 18px; border-radius: 16px;
+  background: var(--bg-card); border: 1px solid var(--border-glass); box-shadow: var(--shadow-soft);
+}
+.welcome-strip h2 { font-size: 1.1rem; }
+.welcome-strip small { color: var(--text-muted); }
+.live-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #10b981; animation: livePulse 1.6s infinite; }
+.live-dot.offline { background: #ef4444; animation: none; }
+.quick-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.qa-chip {
+  padding: 7px 12px; font-size: 0.8rem; font-weight: 600; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border-glass); background: rgba(2, 132, 199, 0.08); color: var(--accent-primary);
+  transition: transform .2s, background .2s;
+}
+.qa-chip:hover { transform: translateY(-2px) scale(1.04); background: rgba(2, 132, 199, 0.18); }
+
+/* Row hover */
+.student-item { transition: transform .2s, background .2s, box-shadow .2s; }
+.student-item:hover { transform: translateX(4px); background: rgba(2, 132, 199, 0.1); box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+
+/* Collapsible sidebar */
+.sidebar { transition: width .3s ease; }
+.sidebar.collapsed { width: 68px; }
+.sidebar.collapsed .nav-item { font-size: 0; justify-content: center; }
+.sidebar.collapsed .nav-item span { font-size: 1.1rem; }
+.sidebar.collapsed .brand-box div { display: none; }
+
+/* Button ripple */
+.btn-primary, .btn-secondary, .qa-chip, .nav-item { position: relative; overflow: hidden; }
+.ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,.45); transform: scale(0); animation: rippleOut .6s ease-out; pointer-events: none; }
+
+/* Chat extras */
+.chat-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px 0; background: #0f172a; }
+.chat-chips button {
+  font-size: 11px; padding: 4px 9px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #cbd5e1;
+}
+.chat-chips button:hover { background: #10b981; color: #fff; }
+.typing { display: inline-flex; gap: 4px; }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: #64748b; animation: typingBounce 1s infinite; }
+.typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+
+@keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,.6); } 100% { box-shadow: 0 0 0 9px rgba(16,185,129,0); } }
+@keyframes rippleOut { to { transform: scale(4); opacity: 0; } }
+@keyframes typingBounce { 0%,80%,100% { transform: translateY(0); } 40% { transform: translateY(-5px); } }
+
+@media print { .welcome-strip, .chat-chips { display: none !important; } }

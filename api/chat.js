@@ -1,54 +1,45 @@
-// api/chat.js - Secure Param Injection Format
-const axios = require("axios");
+// api/chat.js - Vercel serverless function (Node 18+, no dependencies)
+const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 
 module.exports = async function handler(req, res) {
-    if (req.method !== 'POST') {
-        return res.status(405).json({ error: 'Method not allowed' });
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return res.status(500).json({ error: 'GEMINI_API_KEY is not set in Vercel.' });
+
+  const { query, context = '' } = req.body || {};
+  if (!query) return res.status(400).json({ error: 'Empty question.' });
+
+  try {
+    const r = await fetch(URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{
+            text: 'You are the AI assistant of a School Management App. Answer in short, professional sentences, strictly using the live dashboard context provided. If the answer is not in the context, say so.'
+          }]
+        },
+        contents: [{
+          role: 'user',
+          parts: [{ text: `Question: ${String(query).slice(0, 1000)}\n\nLive Dashboard Context:\n${String(context).slice(0, 12000)}` }]
+        }]
+      })
+    });
+
+    const data = await r.json();
+    if (!r.ok) {
+      console.error('Gemini error:', r.status, JSON.stringify(data));
+      return res.status(502).json({ error: `Gemini ${r.status}: ${data?.error?.message || 'request failed'}` });
     }
 
-    const apiKey = process.env.GEMINI_API_KEY; 
-    
-    if (!apiKey) {
-        return res.status(500).json({ error: 'API key missing.' });
-    }
-
-    const { query, context } = req.body;
-
-    const userPrompt = `
-You are the official AI Assistant for this School Management App. 
-Answer the user's question accurately using short, professional sentences. 
-Base your response strictly on the live application dashboard text context provided below.
-
-User Question: "${query}"
-
-Live Application Context:
-${context}
-    `.trim();
-
-    try {
-        // Secure, standalone Google destination endpoint address
-        const googleEndpoint = 'https://googleapis.com';
-
-        const response = await axios.post(googleEndpoint, {
-            contents: [{ parts: [{ text: userPrompt }] }]
-        }, {
-            headers: { 'Content-Type': 'application/json' },
-            // Passes the key safely as a query string parameter without breaking the URL layout
-            params: {
-                key: apiKey
-            }
-        });
-
-        const data = response.data;
-        
-        if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
-            const aiAnswer = data.candidates[0].content.parts[0].text;
-            return res.status(200).json({ answer: aiAnswer });
-        } else {
-            return res.status(500).json({ error: 'Empty response.' });
-        }
-    } catch (error) {
-        // Keeps errors internal to Vercel logs - never leaks them to the browser client side
-        return res.status(500).json({ error: 'AI processing failed.' });
-    }
+    const answer = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('');
+    return answer
+      ? res.status(200).json({ answer })
+      : res.status(502).json({ error: 'Gemini returned no text (possibly blocked).' });
+  } catch (err) {
+    console.error('Chat function crash:', err);
+    return res.status(500).json({ error: 'Server error contacting Gemini.' });
+  }
 };

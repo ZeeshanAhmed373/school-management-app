@@ -1370,13 +1370,12 @@ chatForm.addEventListener('submit', async (e) => {
             appendMessage(data.answer, 'ai');
         } else {
             // General message only - completely hides raw internal errors or keys from the user
-            appendMessage("Service connection error. Please try again later.", 'ai');
+            appendMessage(data.error || "Service connection error. Please try again later.", 'ai');
         }
     } catch (error) {
         appendMessage("Network failure. Connection to serverless route failed.", 'ai');
     }
 });
-
 
 
 function appendMessage(text, sender) {
