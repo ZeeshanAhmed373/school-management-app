@@ -1,4 +1,4 @@
-// api/chat.js - Powered by Axios for Bulletproof Serverless Connections
+// api/chat.js - Uncensored Error Diagnostic Routing
 const axios = require("axios");
 
 module.exports = async function handler(req, res) {
@@ -9,7 +9,7 @@ module.exports = async function handler(req, res) {
     const apiKey = process.env.GEMINI_API_KEY; 
     
     if (!apiKey) {
-        return res.status(500).json({ error: 'API key configuration missing.' });
+        return res.status(500).json({ error: 'API key is completely missing from your Vercel Environment Variables.' });
     }
 
     const { query, context } = req.body;
@@ -26,7 +26,6 @@ ${context}
     `.trim();
 
     try {
-        // Direct, robust POST request using Axios to the v1beta endpoint
         const response = await axios.post(`https://googleapis.com{apiKey}`, {
             contents: [{ parts: [{ text: userPrompt }] }]
         }, {
@@ -35,16 +34,18 @@ ${context}
 
         const data = response.data;
         
-        // Safely parse through Google's nested data structure layout parameters
         if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
             const aiAnswer = data.candidates[0].content.parts[0].text;
             return res.status(200).json({ answer: aiAnswer });
         } else {
-            return res.status(500).json({ error: 'Unexpected API response structure.', details: data });
+            return res.status(500).json({ error: 'Google returned an empty or unexpected data structure.' });
         }
     } catch (error) {
-        // Catch and output structural or network issues transparently
-        const errorMessage = error.response && error.response.data ? JSON.stringify(error.response.data) : error.message;
-        return res.status(500).json({ error: 'Google AI Engine connection error.', details: errorMessage });
+        // CRUCIAL: Extracts the raw, exact reason from Google and sends it directly as the primary error text
+        let exactGoogleError = error.message;
+        if (error.response && error.response.data) {
+            exactGoogleError = JSON.stringify(error.response.data);
+        }
+        return res.status(500).json({ error: `Google AI Refusal: ${exactGoogleError}` });
     }
 };
