@@ -1343,7 +1343,7 @@ const chatInput = document.getElementById('chat-input');
 const chatMessages = document.getElementById('chat-messages');
 
 
-// Clean Secure Chatbot Event Submission
+// Secure Chatbot Event Submission (Key-Safe Edition)
 chatForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const query = chatInput.value.trim();
@@ -1369,13 +1369,14 @@ chatForm.addEventListener('submit', async (e) => {
         if (response.ok && data.answer) {
             appendMessage(data.answer, 'ai');
         } else {
-            const errorMsg = data.error || "Unknown server response error.";
-            appendMessage(`Error: ${errorMsg}`, 'ai');
+            // General message only - completely hides raw internal errors or keys from the user
+            appendMessage("Service connection error. Please try again later.", 'ai');
         }
     } catch (error) {
         appendMessage("Network failure. Connection to serverless route failed.", 'ai');
     }
 });
+
 
 
 function appendMessage(text, sender) {

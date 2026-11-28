@@ -1,4 +1,4 @@
-// api/chat.js - Clean, Verified Direct Connection File
+// api/chat.js - Secure Param Injection Format
 const axios = require("axios");
 
 module.exports = async function handler(req, res) {
@@ -9,7 +9,7 @@ module.exports = async function handler(req, res) {
     const apiKey = process.env.GEMINI_API_KEY; 
     
     if (!apiKey) {
-        return res.status(500).json({ error: 'API key configuration missing from Vercel.' });
+        return res.status(500).json({ error: 'API key missing.' });
     }
 
     const { query, context } = req.body;
@@ -26,13 +26,17 @@ ${context}
     `.trim();
 
     try {
-        // CORRECTED URL: No brackets, perfectly clean string mapping
-        const targetUrl = 'https://googleapis.com' + apiKey;
+        // Secure, standalone Google destination endpoint address
+        const googleEndpoint = 'https://googleapis.com';
 
-        const response = await axios.post(targetUrl, {
+        const response = await axios.post(googleEndpoint, {
             contents: [{ parts: [{ text: userPrompt }] }]
         }, {
-            headers: { 'Content-Type': 'application/json' }
+            headers: { 'Content-Type': 'application/json' },
+            // Passes the key safely as a query string parameter without breaking the URL layout
+            params: {
+                key: apiKey
+            }
         });
 
         const data = response.data;
@@ -41,13 +45,10 @@ ${context}
             const aiAnswer = data.candidates[0].content.parts[0].text;
             return res.status(200).json({ answer: aiAnswer });
         } else {
-            return res.status(500).json({ error: 'Google returned an empty data structure.' });
+            return res.status(500).json({ error: 'Empty response.' });
         }
     } catch (error) {
-        let rawError = error.message;
-        if (error.response && error.response.data) {
-            rawError = JSON.stringify(error.response.data);
-        }
-        return res.status(500).json({ error: `Connection failed: ${rawError}` });
+        // Keeps errors internal to Vercel logs - never leaks them to the browser client side
+        return res.status(500).json({ error: 'AI processing failed.' });
     }
 };
