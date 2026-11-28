@@ -350,17 +350,34 @@ const applyRoleDashboard = () => {
     sendEmail: true
   };
 
-  if (badge && loginBtn && logoutBtn) {
-    if (activeAccount) {
-      badge.textContent = `${activeAccount.role.toUpperCase()}: ${activeAccount.fullName}`;
-      loginBtn.classList.add('hidden');
-      logoutBtn.classList.remove('hidden');
-    } else {
-      badge.textContent = 'Guest (Preview)';
-      loginBtn.classList.remove('hidden');
-      logoutBtn.classList.add('hidden');
+    if (badge && loginBtn && logoutBtn) {
+        if (activeAccount) {
+            badge.textContent = `${activeAccount.role.toUpperCase()}: ${activeAccount.fullName}`;
+            loginBtn.classList.add('hidden');
+            logoutBtn.classList.remove('hidden');
+            
+            // Re-assign a clean reset handle to prevent cross-account panel leaks
+            logoutBtn.onclick = () => {
+                localStorage.removeItem('activeAccount');
+                localStorage.removeItem('userRole');
+                
+                const mainTitleHeader = document.querySelector('.view-title');
+                if (mainTitleHeader) mainTitleHeader.textContent = "Dashboard";
+                
+                const mainSubtitle = document.querySelector('.subtitle');
+                if (mainSubtitle) mainSubtitle.textContent = "All-in-One School ERP";
+
+                const chatbotWrapper = document.getElementById('chatbot-wrapper');
+                if (chatbotWrapper) chatbotWrapper.classList.add('chatbot-hidden-state');
+
+                window.location.reload();
+            };
+        } else {
+            badge.textContent = 'Guest (Preview)';
+            loginBtn.classList.remove('hidden');
+            logoutBtn.classList.add('hidden');
+        }
     }
-  }
 
   const earningPill = document.querySelector('.m-pill[data-metric="earning"]');
   const presentPill = document.querySelector('.m-pill[data-metric="present"]');
