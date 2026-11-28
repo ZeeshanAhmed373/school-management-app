@@ -1355,7 +1355,6 @@ chatForm.addEventListener('submit', async (e) => {
     const dynamicAppContent = document.body.innerText || "";
 
     try {
-        // Clear destination routing targeting your Vercel serverless folder
         const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1371,7 +1370,7 @@ chatForm.addEventListener('submit', async (e) => {
             appendMessage(data.answer, 'ai');
         } else {
             const errorMsg = data.error || "Unknown server response error.";
-            appendMessage(`Backend Error: ${errorMsg}`, 'ai');
+            appendMessage(`Error: ${errorMsg}`, 'ai');
         }
     } catch (error) {
         appendMessage("Network failure. Connection to serverless route failed.", 'ai');

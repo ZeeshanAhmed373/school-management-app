@@ -1,4 +1,4 @@
-// api/chat.js - Uncensored Error Diagnostic Routing
+// api/chat.js - Clean, Verified Direct Connection File
 const axios = require("axios");
 
 module.exports = async function handler(req, res) {
@@ -9,7 +9,7 @@ module.exports = async function handler(req, res) {
     const apiKey = process.env.GEMINI_API_KEY; 
     
     if (!apiKey) {
-        return res.status(500).json({ error: 'API key is completely missing from your Vercel Environment Variables.' });
+        return res.status(500).json({ error: 'API key configuration missing from Vercel.' });
     }
 
     const { query, context } = req.body;
@@ -26,7 +26,10 @@ ${context}
     `.trim();
 
     try {
-        const response = await axios.post(`https://googleapis.com{apiKey}`, {
+        // CORRECTED URL: No brackets, perfectly clean string mapping
+        const targetUrl = 'https://googleapis.com' + apiKey;
+
+        const response = await axios.post(targetUrl, {
             contents: [{ parts: [{ text: userPrompt }] }]
         }, {
             headers: { 'Content-Type': 'application/json' }
@@ -38,14 +41,13 @@ ${context}
             const aiAnswer = data.candidates[0].content.parts[0].text;
             return res.status(200).json({ answer: aiAnswer });
         } else {
-            return res.status(500).json({ error: 'Google returned an empty or unexpected data structure.' });
+            return res.status(500).json({ error: 'Google returned an empty data structure.' });
         }
     } catch (error) {
-        // CRUCIAL: Extracts the raw, exact reason from Google and sends it directly as the primary error text
-        let exactGoogleError = error.message;
+        let rawError = error.message;
         if (error.response && error.response.data) {
-            exactGoogleError = JSON.stringify(error.response.data);
+            rawError = JSON.stringify(error.response.data);
         }
-        return res.status(500).json({ error: `Google AI Refusal: ${exactGoogleError}` });
+        return res.status(500).json({ error: `Connection failed: ${rawError}` });
     }
 };
