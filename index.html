@@ -1,210 +1,423 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="glass">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>White-Label School Management - Dashboard</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>White-Label School Management</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="dashboard-plus.css" />
+  <style>
+    /* Glass components for the new modules */
+    .chatbot-hidden-state { display: none !important; }
+    .glass-card { background: rgba(15, 23, 42, 0.72) !important; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.12) !important; color: #f8fafc; }
+    .glass-card .subtitle { color: #94a3b8; }
+    .date-field { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; font-weight: 600; color: #cbd5e1; }
+    .date-field input, .glass-input { background: #0f172a; color: #f8fafc; border: 1px solid rgba(255,255,255,.12); padding: 7px 10px; border-radius: 8px; color-scheme: dark; outline: none; }
+    .btn-emerald { background: #10b981; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: .82rem; cursor: pointer; transition: transform .2s, box-shadow .2s; }
+    .btn-emerald:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(16,185,129,.35); }
+    .eye-btn { background: rgba(255,255,255,.2); border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 1.05rem; cursor: pointer; }
+    .glass-overlay { z-index: 9000; }
+
+    /* Top-5 ranking */
+    .rank-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(148,163,184,.08); border: 1px solid rgba(255,255,255,.05); }
+    .rank-badge { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .75rem; color: var(--c); background: color-mix(in srgb, var(--c) 18%, transparent); }
+    .rank-info { flex: 1; display: flex; flex-direction: column; font-size: .86rem; }
+    .rank-info small { color: var(--text-muted); }
+    .rank-score { background: rgba(16,185,129,.12); color: #10b981; padding: 4px 9px; border-radius: 6px; font-weight: 700; font-size: .8rem; }
+
+    /* Dossier */
+    .dos-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+    .dos-card { background: rgba(148,163,184,.08); border: 1px solid var(--border-glass); border-radius: 14px; padding: 14px; }
+    .dos-card h4 { margin-bottom: 10px; font-size: .9rem; }
+    .dos-big { font-size: 1.7rem; font-weight: 800; color: #10b981; }
+    .timeline { list-style: none; border-left: 2px solid #10b981; margin-left: 6px; padding-left: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .timeline li { position: relative; font-size: .82rem; }
+    .timeline li::before { content: ""; position: absolute; left: -21px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,.25); }
+    .timeline small { display: block; color: var(--text-muted); }
+
+    /* Database + uploads */
+    .db-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+    .db-table th, .db-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,.07); }
+    .db-table th { color: #38bdf8; font-weight: 600; }
+    .up-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .up-drop { border: 2px dashed rgba(255,255,255,.18); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .up-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: rgba(148,163,184,.08); font-size: .82rem; }
+
+    /* School showcase */
+    .sc-section { margin-bottom: 20px; }
+    .jitter-slot { position: relative; min-height: 120px; border-radius: 14px; display: grid; place-items: center; text-align: center; padding: 12px; font-size: .78rem; font-weight: 600; color: #6ee7b7; background: linear-gradient(135deg, rgba(16,185,129,.12), rgba(56,189,248,.12)); border: 1px dashed rgba(110,231,183,.5); margin-bottom: 14px; }
+    .sc-hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+    .sc-milestones { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 12px; }
+    .sc-stat { background: rgba(255,255,255,.05); border-radius: 10px; padding: 10px; text-align: center; }
+    .sc-stat b { display: block; font-size: 1.15rem; color: #10b981; }
+    .fac-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+    .fac-card { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 14px; text-align: center; transition: transform .2s; }
+    .fac-card:hover { transform: translateY(-4px); }
+    .fac-avatar { width: 56px; height: 56px; margin: 0 auto 8px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; background: linear-gradient(135deg, #10b981, #0284c7); }
+    .tab-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab-btn { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-muted); font-weight: 600; font-size: .8rem; cursor: pointer; }
+    .tab-btn.active { background: #10b981; color: #fff; border-color: #10b981; }
+
+    @media (max-width: 920px) { .dos-grid, .up-grid, .sc-hero { grid-template-columns: 1fr; } }
+  </style>
 </head>
-<body data-theme="glass">
+<body>
+  <div class="app-shell hidden">
 
-    <!-- Global Application Shell Framework Layout -->
-    <div class="app-shell hidden">
-        
-        <!-- Left Sidebar Navigation Link Panel Module -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <div class="school-logo-area">
-                    <span id="school-logo-svg">🏫</span>
-                    <h1 id="school-name-display">SM Info.</h1>
-                </div>
-                <button id="editBrandBtn" class="btn-edit-brand">📝 Edit Brand</button>
-            </div>
-
-            <nav class="nav-links">
-                <button class="nav-item active" data-view="dashboard"><span>⊞</span> Dashboard</button>
-                <button class="nav-item" data-view="exams-view"><span>📝</span> Exams & Report Cards</button>
-                <button class="nav-item" data-view="fees-view"><span>💳</span> Fee Management</button>
-                <button class="nav-item" data-view="permissions-view" id="navPermissionsBtn"><span>🔐</span> Permissions & Accounts</button>
-                <button class="nav-item" data-view="students"><span>🎓</span> Students & Vault</button>
-                <button class="nav-item" data-view="records" id="nav-database-records"><span>📁</span> Database</button>
-                <button class="nav-item" data-view="uploads-portal" id="nav-uploads-portal"><span>📤</span> Uploads</button>
-                <button class="nav-item" id="sendEmailBtn"><span>✉️</span> Send Email Alerts</button>
-            </nav>
-
-            <div class="sidebar-footer">
-                <button class="nav-item" id="openBrandModalBottom"><span>⚙️</span> White-Label Settings</button>
-            </div>
-        </aside>
-
-        <!-- Main Window Workspace View Panel Container Stack -->
-        <main class="main-content">
-            
-            <!-- Top App Utility Context Info Banner -->
-            <header class="top-bar">
-                <div class="welcome-text-area">
-                    <h2 class="view-title">Dashboard</h2>
-                    <p class="subtitle">All-in-One School ERP</p>
-                </div>
-                <div class="top-bar-actions">
-                    <button class="btn-primary" id="openAdmissionModalBtn">+ New Admission</button>
-                    <select id="session-select" class="dropdown-select">
-                        <option value="2026-27">Present (2026–27)</option>
-                        <option value="2025-26">Past Archive (2025–26)</option>
-                        <option value="2027-28">Future Admissions (2027–28)</option>
-                    </select>
-                    <div class="user-profile-badge">
-                        <span id="user-role-display">TEACHER: Ms. Sara Kamran</span>
-                        <button id="logoutBtn" class="btn-logout">Logout</button>
-                    </div>
-                    <button id="themeToggleBtn" class="btn-theme-toggle">🌙</button>
-                </div>
-            </header>
-
-            <!-- Main Working Content Panels Switch Stack Container -->
-            <div class="view-panel-container" id="dashboard-view-panel-container">
-                
-                <!-- Welcome Clock Strip Card Item Layout Component -->
-                <div class="dashboard-card greeting-card" style="background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05);">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <div>
-                            <h3 style="color: #f8fafc; font-size: 18px; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 8px;">Good evening 🍊</h3>
-                            <p style="color: #10b981; font-size: 12px; margin: 5px 0 0 0; font-weight: 500;">● Saturday 28 Nov, 20:21:30</p>
-                        </div>
-                        <div style="display: flex; gap: 8px;">
-                            <button class="btn-action" style="background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;">+ Admission</button>
-                            <button class="btn-action" style="background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;">💳 Fees</button>
-                            <button class="btn-action" style="background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;">📝 Exams</button>
-                            <button class="btn-action" style="background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;">✉️ Email</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Teacher Assigned Performance Metrics Row Grid Layout -->
-                <div class="metrics-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 20px;">
-                    
-                    <!-- My Subject Students Box Card Element -->
-                    <div id="card-subject-students" style="background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: transform 0.2s ease;">
-                        <div>
-                            <span style="color: #94a3b8; font-size: 12px; font-weight: 500; display: block; margin-bottom: 4px;">My Subject Students</span>
-                            <span style="color: white; font-size: 26px; font-weight: 700; display: block;">100</span>
-                        </div>
-                        <div style="background: rgba(255,255,255,0.05); width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px;">🎓</div>
-                    </div>
-
-                    <!-- Assigned Course Subjects Information Component -->
-                    <div style="background: #0284c7; border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: space-between; color: white;">
-                        <div>
-                            <span style="font-size: 12px; opacity: 0.8; font-weight: 500; display: block; margin-bottom: 4px;">Assigned Subjects</span>
-                            <span style="font-size: 18px; font-weight: 700; display: block;">English, Science, Islamiyat</span>
-                        </div>
-                        <div style="background: rgba(255,255,255,0.15); width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px;">📉</div>
-                    </div>
-
-                    <!-- Monthly Base Salary Statement Component Box -->
-                                        <!-- Independent Salary Block Component -->
-                    <div style="background: #10b981; border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: space-between; color: white;">
-                        <div style="pointer-events: none;">
-                            <span style="font-size: 12px; opacity: 0.8; font-weight: 500; display: block; margin-bottom: 4px;">Monthly Salary</span>
-                            <span id="salary-value-display" style="font-size: 24px; font-weight: 700; display: block;">PKR 55,000</span>
-                        </div>
-                        <!-- Styled with inline definitions to stay safe from old app.js event loops -->
-                        <button id="toggle-salary-visibility-btn" onclick="event.stopPropagation(); let display = document.getElementById('salary-value-display'); if(display.innerText.includes('••••')) { display.innerText = 'PKR 55,000'; this.innerText = '👁️'; } else { display.innerText = 'PKR ••••••'; this.innerText = '🙈'; }" style="background: rgba(255,255,255,0.15); border: none; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; color: white; cursor: pointer; outline: none; z-index: 9999;">👁️</button>
-                    </div>
-
-
-                </div>
-
-                      <!-- Top Students Grid Panel Layout (Issue #2) -->
-                <div class="dashboard-card" style="background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
-                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.05);">
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <span style="font-size: 16px;">📈</span>
-                            <h3 style="color: #f8fafc; font-size: 15px; font-weight: 600; margin: 0;">Top Students & Uploaded Vault</h3>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <select id="top-students-filter" style="background: #0f172a; color: #f8fafc; border: 1px solid rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 6px; font-size: 12px; outline: none; cursor: pointer; font-weight: 500;">
-                                <option value="monthly">Monthly Performance</option>
-                                <option value="bi-annually">Bi-Annually Basis</option>
-                            </select>
-                            <button class="btn-primary" style="padding: 4px 10px; font-size: 12px; border-radius: 6px;">+ Add Record</button>
-                        </div>
-                    </div>
-                    <!-- Auto-ranking hook area -->
-                    <div id="top-students-list-container" style="display: flex; flex-direction: column; gap: 8px;">
-                    </div>
-                </div>
-            </div> <!-- Closing main dashboard-view panel container -->
-
-            <!-- STUDENTS & VAULT PANEL (With Integrated Directory Search - Issue #1) -->
-            <div class="view-panel" id="students-view" data-view="students" style="display: none; background: rgba(15, 23, 42, 0.2); backdrop-filter: blur(10px); border-radius: 12px; padding: 24px; border: 1px solid rgba(255,255,255,0.1);">
-                <h2 style="color: white; font-size: 18px; font-weight: 600; margin-top: 0; margin-bottom: 20px;">🎓 Students & Vault Repository</h2>
-                <div class="search-vault-wrapper" style="background: rgba(15, 23, 42, 0.4); padding: 18px; border-radius: 10px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05);">
-                    <h3 style="color: #cbd5e1; margin-top: 0; font-size: 13px; font-weight: 500; margin-bottom: 12px;">Directory Lookup</h3>
-                    <div style="display: flex; gap: 10px;">
-                        <input type="text" id="vault-search-input" placeholder="Search student by Name, Roll No, or ID..." style="flex: 1; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #f8fafc; outline: none; font-size: 13px;">
-                        <button id="vault-search-btn" style="background: #10b981; color: white; border: none; padding: 0 18px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer;">Search Student</button>
-                        <button id="vault-show-all-btn" style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.1); padding: 0 14px; border-radius: 6px; cursor: pointer; font-size: 13px;">Show All</button>
-                    </div>
-                </div>
-                <div id="vault-students-list-hook" style="display: flex; flex-direction: column; gap: 10px;"></div>
-            </div>
-            <!-- DATABASE SECTION (Issue #4) -->
-            <div class="view-panel" id="records-view" data-view="records" style="display: none; background: rgba(15, 23, 42, 0.2); backdrop-filter: blur(10px); border-radius: 12px; padding: 24px; border: 1px solid rgba(255,255,255,0.1);">
-                <h2 style="color: white; font-size: 18px; font-weight: 600; margin-top: 0; margin-bottom: 20px;">📁 Professional History Database Ledger</h2>
-                <div style="background: rgba(15, 23, 42, 0.4); padding: 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 20px; display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
-                    <span style="color: white; font-size: 13px; font-weight: 600;">Time Period Filter:</span>
-                    <input type="date" id="db-filter-start-date" style="background: #0f172a; color: white; border: 1px solid rgba(255,255,255,0.1); padding: 6px; border-radius: 6px; color-scheme: dark;">
-                    <input type="date" id="db-filter-end-date" style="background: #0f172a; color: white; border: 1px solid rgba(255,255,255,0.1); padding: 6px; border-radius: 6px; color-scheme: dark;">
-                    <button id="apply-db-date-filter-btn" style="background: #10b981; color: white; border: none; padding: 6px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px;">Fetch Record Logs</button>
-                </div>
-                <div id="database-ledger-view-hook"></div>
-            </div>
-
-            <!-- UPLOADS PORTAL VIEW (Issue #5) -->
-            <div class="view-panel" id="uploads-portal-panel" data-view="uploads-portal" style="display: none; background: rgba(15, 23, 42, 0.2); backdrop-filter: blur(10px); border-radius: 12px; padding: 24px; border: 1px solid rgba(255,255,255,0.1);">
-                <h2 style="color: white; font-size: 18px; font-weight: 600; margin-top: 0; margin-bottom: 20px;">📤 Upload School Assets & Learning Media</h2>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                    <div style="background: #0f172a; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); padding: 18px;">
-                        <h3 style="color: #10b981; margin: 0 0 15px 0; font-size: 14px; font-weight: 600;">📤 Upload Curriculum Syllabus</h3>
-                        <select id="syllabus-grade-select" style="width: 100%; background: #1e293b; color: white; padding: 8px; border-radius: 6px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.1); outline: none;">
-                            <option value="Grade 1">Grade 1</option><option value="Grade 2">Grade 2</option><option value="Grade 3">Grade 3</option><option value="Grade 4">Grade 4</option>
-                        </select>
-                        <input type="file" id="syllabus-file-input" style="margin-bottom: 15px; display: block; color: #94a3b8; font-size: 12px;">
-                        <button onclick="handleAssetUploadAction('syllabus')" style="width: 100%; background: #10b981; color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px;">Save Syllabus</button>
-                    </div>
-                    <div style="background: #0f172a; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); padding: 18px;">
-                        <h3 style="color: #38bdf8; margin: 0 0 15px 0; font-size: 14px; font-weight: 600;">📚 Upload Reference Course Books</h3>
-                        <select id="book-subject-select" style="width: 100%; background: #1e293b; color: white; padding: 8px; border-radius: 6px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.1); outline: none;">
-                            <option value="English">English Literature</option><option value="Science">General Sciences</option>
-                        </select>
-                        <input type="file" id="book-file-input" style="margin-bottom: 15px; display: block; color: #94a3b8; font-size: 12px;">
-                        <button onclick="handleAssetUploadAction('book')" style="width: 100%; background: #38bdf8; color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px;">Add Textbook File</button>
-                    </div>
-                </div>
-            </div>
-
-        </main>
-    </div>
-
-    <!-- AI CHATBOT HOOK (Claude Verified Framework Setup) -->
-    <div id="chatbot-wrapper" class="chatbot-hidden-state" style="position: fixed; bottom: 20px; right: 20px; z-index: 9999; font-family: system-ui, -apple-system, sans-serif;">
-        <button id="chat-launcher-btn" style="display: none; background: #10b981; border: none; width: 56px; height: 56px; border-radius: 50%; box-shadow: 0 4px 15px rgba(0,0,0,0.3); font-size: 24px; cursor: pointer; align-items: center; justify-content: center;">💬</button>
-        <div id="school-chatbot" style="width: 340px; height: 440px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.1); display: flex; flex-direction: column; border-radius: 12px; overflow: hidden;">
-            <div style="background: #0f172a; border-bottom: 1px solid rgba(255,255,255,0.1); color: #f8fafc; padding: 14px; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center; gap: 8px;"><span>🏫</span> School Assistant</div>
-                <button id="chat-minimize-btn" style="background: transparent; border: none; color: #cbd5e1; cursor: pointer; font-size: 16px; font-weight: bold;">−</button>
-            </div>
-            <div id="chat-messages" style="flex: 1; padding: 14px; overflow-y: auto; font-size: 13px; display: flex; flex-direction: column; gap: 10px; background: rgba(248, 250, 252, 0.05);">
-                <div style="background: rgba(255,255,255,0.1); color: #f8fafc; padding: 10px 12px; border-radius: 8px; align-self: flex-start; max-width: 85%;">Hello! Ask me anything about classes, student records, fees, or system schedules.</div>
-            </div>
-            <form id="chat-form" style="display: flex; border-top: 1px solid rgba(255,255,255,0.1); padding: 10px; background: #0f172a; margin: 0; gap: 8px;">
-                <input type="text" id="chat-input" placeholder="Type a message..." autocomplete="off" style="flex: 1; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #f8fafc; outline: none; font-size: 13px;">
-                <button type="submit" id="chat-submit-btn" style="background: #10b981; color: white; border: none; padding: 0 16px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px;">Send</button>
-            </form>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-box" id="openBrandModal" title="Customize School Logo & Name">
+        <img id="schoolLogoImg" alt="School Logo" />
+        <div>
+          <h2 id="schoolNameDisplay">SM Info.</h2>
+          <span class="edit-badge">✎ Edit Brand</span>
         </div>
-    </div>
+      </div>
 
-    <script src="app.js"></script>
+      <nav class="nav-links">
+        <button class="nav-item active" data-view="dashboard"><span>⊞</span> Dashboard</button>
+        <button class="nav-item" data-view="students"><span>🎓</span> Students & Vault</button>
+        <button class="nav-item" data-view="exams-view"><span>📝</span> Exams & Report Cards</button>
+        <button class="nav-item" data-view="fees-view"><span>💳</span> Fee Management</button>
+        <button class="nav-item" data-view="permissions-view" id="navPermissionsBtn"><span>🔐</span> Permissions & Accounts</button>
+        <button class="nav-item" data-view="records"><span>📁</span> Database</button>
+        <button class="nav-item" data-view="uploads-portal"><span>📤</span> Uploads</button>
+        <button class="nav-item" data-view="school-showcase"><span>🏫</span> School Info</button>
+        <button class="nav-item" id="sendEmailBtn"><span>✉️</span> Send Email Alerts</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="nav-item" id="openBrandModalBottom"><span>⚙️</span> White-Label Settings</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="schoolTaglineDisplay" class="subtitle">School Management Portal</p>
+        </div>
+        <div class="controls-bar">
+          <button id="openAdmissionBtn" class="btn-primary" type="button">+ New Admission</button>
+          <select id="timelineSelect" class="pill-select" aria-label="Academic Timeline">
+            <option value="present">Present (2026–27)</option>
+            <option value="past">Past Archive (2025–26)</option>
+            <option value="future">Future Admissions (2027–28)</option>
+          </select>
+          <div class="role-switcher">
+            <span id="loggedUserBadge" style="padding:4px 10px; font-size:.82rem; font-weight:700; color:#f59e0b;">Guest (Preview)</span>
+            <button id="openLoginModalBtn" class="role-btn active" type="button">🔐 Login</button>
+            <button id="logoutBtn" class="role-btn hidden" type="button">Logout</button>
+          </div>
+          <button id="themeToggle" class="theme-btn" type="button" title="Toggle theme"><span id="themeIcon">🌙</span></button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <div class="view-section" id="dashboardView">
+        <section class="kpi-grid">
+          <div class="kpi-card coral-grad" id="kpiCard1">
+            <div><h3 id="kpi1Value">—</h3><p id="kpi1Label">—</p></div>
+            <div class="kpi-icon">💰</div>
+          </div>
+          <div class="kpi-card purple-grad" id="kpiCard2">
+            <div><h3 id="kpi2Value">—</h3><p id="kpi2Label">—</p></div>
+            <div class="kpi-icon">📉</div>
+          </div>
+          <div class="kpi-card cyan-grad" id="kpiCard3">
+            <div><h3 id="kpi3Value">—</h3><p id="kpi3Label">—</p></div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button id="toggle-salary-visibility-btn" class="eye-btn hidden" type="button" title="Show / hide salary">👁️</button>
+              <div class="kpi-icon">📈</div>
+            </div>
+          </div>
+          <div class="kpi-card coral-grad" id="kpiCard4">
+            <div><h3 id="kpi4Value">—</h3><p id="kpi4Label">—</p></div>
+            <div class="kpi-icon">🎓</div>
+          </div>
+        </section>
+
+        <section class="charts-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Management Value</h3>
+              <div class="metric-pills">
+                <button class="m-pill active" data-metric="earning">Earning</button>
+                <button class="m-pill" data-metric="absent">Absent</button>
+                <button class="m-pill" data-metric="present">Present</button>
+              </div>
+            </div>
+            <canvas id="waveChart" height="120"></canvas>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Demographics & Status</h3>
+              <button id="exportCsvBtn" class="mini-btn" type="button">⬇ Export CSV</button>
+            </div>
+            <canvas id="donutChart" height="160"></canvas>
+          </div>
+        </section>
+
+        <section class="bottom-grid">
+          <div class="panel">
+            <div class="panel-header"><h3>Subject Task Completion</h3><span class="badge-secure">🔒 Offline & Cloud Ready</span></div>
+            <div id="subjectBars" class="bars-container"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h3>🏆 Top 5 Students</h3>
+              <select id="top-students-filter" class="pill-select">
+                <option value="monthly">Monthly Performance</option>
+                <option value="bi-annually">Bi-Annually Basis</option>
+              </select>
+            </div>
+            <div id="top-students-list-container" class="student-list"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- STUDENTS & VAULT (integrated directory search) -->
+      <div class="view-section hidden" id="searchDirView">
+        <div class="panel glass-card" style="margin-bottom:20px;">
+          <div class="panel-header">
+            <h3>🎓 Students & Vault — Directory Lookup</h3>
+            <span class="badge-secure">Search by Name or Unique ID</span>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <input type="text" id="dirSearchInput" class="glass-input" style="flex:1; min-width:240px;" placeholder="Student name (e.g., Ayesha) or ID (e.g., STU-2026-1005)..." />
+            <button id="dirSearchBtn" class="btn-emerald" type="button">Search Student</button>
+            <button id="dirClearBtn" class="btn-secondary" type="button">Show All</button>
+          </div>
+        </div>
+        <div id="fullRecordCard" class="panel glass-card hidden" style="margin-bottom:20px; border:2px solid #10b981 !important;"></div>
+        <div class="panel glass-card">
+          <div class="panel-header"><h3 id="dirResultsTitle">Enrolled Students</h3></div>
+          <div id="dirResultsList" class="student-list" style="max-height:480px; overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <!-- EXAMS -->
+      <div class="view-section hidden" id="examsView">
+        <div class="panel" style="margin-bottom:20px;">
+          <div class="panel-header">
+            <h3>📝 Exam Marks Entry, Report Cards & Admit Cards</h3>
+            <span class="badge-secure">Owner / Admin / Teacher Authorized</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px;">
+            <label style="font-size:.84rem; font-weight:600;">Select Student
+              <select id="examStudentSelect" class="pill-select" style="width:100%; margin-top:4px;"></select></label>
+            <label style="font-size:.84rem; font-weight:600;">Exam Term
+              <select id="examTermSelect" class="pill-select" style="width:100%; margin-top:4px;">
+                <option value="Mid-Term Exam 2026">Mid-Term Exam 2026</option>
+                <option value="Final Annual Exam 2026">Final Annual Exam 2026</option>
+                <option value="Monthly Assessment">Monthly Assessment</option>
+              </select></label>
+            <label style="font-size:.84rem; font-weight:600;">Subject
+              <input type="text" id="examSubjectInput" class="pill-select" style="width:100%; margin-top:4px;" placeholder="e.g., Mathematics" /></label>
+            <label style="font-size:.84rem; font-weight:600;">Marks Obtained (0–100)
+              <input type="number" id="examMarksInput" class="pill-select" style="width:100%; margin-top:4px;" min="0" max="100" placeholder="e.g., 88" /></label>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+            <button id="saveExamMarkBtn" class="btn-primary" type="button">+ Save Subject Marks</button>
+            <button id="generateReportCardBtn" class="btn-secondary" type="button">🎓 View / Print Report Card</button>
+            <button id="generateExamCardBtn" class="btn-primary" type="button">🪪 Generate Exam Admit Card</button>
+          </div>
+        </div>
+        <div id="studentReportCardBox" class="panel hidden" style="border:2px solid #2563eb;"></div>
+      </div>
+
+      <!-- FEES -->
+      <div class="view-section hidden" id="feesView">
+        <div class="panel" style="margin-bottom:20px;"></div>
+        <div id="feeReceiptBox" class="panel hidden" style="margin-bottom:20px; border:2px solid #10b981;"></div>
+        <div class="panel">
+          <div class="panel-header"><h3 id="feeLedgerTitle">Student Fee Ledger</h3></div>
+          <div id="feeLedgerList" class="student-list" style="max-height:420px; overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <!-- PERMISSIONS -->
+      <div class="view-section hidden" id="permissionsView">
+        <div class="panel" style="margin-bottom:20px;">
+          <div class="panel-header">
+            <h3>👑 Owner Account & Feature Permission Manager</h3>
+            <span class="badge-secure">Owner Exclusive Access</span>
+          </div>
+          <div id="permissionsWorkspace"></div>
+        </div>
+      </div>
+
+      <!-- DATABASE -->
+      <div class="view-section hidden" id="recordsView">
+        <div class="panel glass-card">
+          <div class="panel-header"><h3>📁 Database — Transaction History</h3><span class="badge-secure">Date-Range Query</span></div>
+          <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px;">
+            <label class="date-field">From <input type="date" id="db-filter-start-date" /></label>
+            <label class="date-field">To <input type="date" id="db-filter-end-date" /></label>
+            <button id="apply-db-date-filter-btn" class="btn-emerald" type="button">Fetch Record Logs</button>
+          </div>
+          <div id="database-ledger-view-hook"><p class="subtitle">Pick a date range and press “Fetch Record Logs”.</p></div>
+        </div>
+      </div>
+
+      <!-- UPLOADS -->
+      <div class="view-section hidden" id="uploadsView">
+        <div class="panel glass-card" style="margin-bottom:20px;">
+          <div class="panel-header"><h3>📤 Uploads — School Assets & Learning Media</h3></div>
+          <div class="up-grid">
+            <div class="up-drop">
+              <h4 style="color:#10b981;">Module A • Curriculum Syllabus</h4>
+              <select id="syllabus-grade-select" class="glass-input"></select>
+              <input type="file" id="syllabus-file-input" class="glass-input" />
+              <button class="btn-emerald" type="button" data-upload-kind="syllabus">Save Syllabus</button>
+            </div>
+            <div class="up-drop">
+              <h4 style="color:#38bdf8;">Module B • Course Reference Textbooks</h4>
+              <select id="book-subject-select" class="glass-input">
+                <option value="English">English</option><option value="Science">Science</option><option value="Physics">Physics</option>
+              </select>
+              <input type="file" id="book-file-input" class="glass-input" />
+              <button class="btn-emerald" type="button" data-upload-kind="book" style="background:#0284c7;">Add Textbook File</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel glass-card">
+          <div class="panel-header"><h3>Uploaded Library</h3></div>
+          <div id="uploads-library-hook" class="student-list"></div>
+        </div>
+      </div>
+
+      <!-- SCHOOL INFO -->
+      <div class="view-section hidden" id="showcaseView">
+        <section class="panel glass-card sc-section">
+          <div class="panel-header"><h3>Section A • About the School</h3></div>
+          <div class="jitter-slot">[Insert Jitter.video Motion Graphic Loop Here]</div>
+          <div class="sc-hero">
+            <div>
+              <h2 id="sc-school-name" style="margin-bottom:8px;">Our School</h2>
+              <p class="subtitle" style="line-height:1.7;">Founded with a single classroom and a big promise, our school has grown into a community of learners, teachers and parents united by curiosity, character and academic excellence. (Placeholder text — replace with your school’s story.)</p>
+            </div>
+            <div class="sc-milestones">
+              <div class="sc-stat"><b>2005</b>Established</div>
+              <div class="sc-stat"><b>2012</b>New Campus</div>
+              <div class="sc-stat"><b>2018</b>Digital Classrooms</div>
+              <div class="sc-stat"><b>2024</b>1,000+ Alumni</div>
+              <div class="sc-stat"><b>2026</b>Smart ERP</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel glass-card sc-section">
+          <div class="panel-header"><h3>Section B • Faculty Directory</h3></div>
+          <div class="jitter-slot">[Insert Jitter.video Motion Graphic Loop Here]</div>
+          <div id="faculty-grid" class="fac-grid"></div>
+        </section>
+
+        <section class="panel glass-card sc-section">
+          <div class="panel-header"><h3>Section C • Exceptional Students Ledger</h3></div>
+          <div class="jitter-slot">[Insert Jitter.video Motion Graphic Loop Here]</div>
+          <div class="tab-row">
+            <button class="tab-btn active" type="button" data-honors-tab="current">Current Academic Toppers</button>
+            <button class="tab-btn" type="button" data-honors-tab="alumni">Past Alumni Records</button>
+          </div>
+          <div id="honors-hook" class="student-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Branding Modal -->
+  <div id="brandModal" class="modal hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;"><h3>Customize School Branding</h3><button id="closeBrandX" class="mini-btn" type="button">✕</button></div>
+      <label>School Name<input type="text" id="inputSchoolName" placeholder="e.g., Beaconhouse Campus" /></label>
+      <label>Tagline / Subtitle<input type="text" id="inputSchoolTagline" placeholder="e.g., Smart Campus ERP" /></label>
+      <label>Upload School Logo<input type="file" id="inputSchoolLogo" accept="image/*" /></label>
+      <div class="modal-actions">
+        <button id="cancelBrandBtn" class="btn-secondary" type="button">Cancel</button>
+        <button id="saveBrandBtn" class="btn-primary" type="button">Save Branding</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admission Modal -->
+  <div id="admissionModal" class="modal hidden">
+    <div class="modal-card">
+      <h3>New Student Admission</h3>
+      <label>Student Full Name<input type="text" id="admName" placeholder="e.g., Hamza Ali" /></label>
+      <label>Class / Grade<input type="text" id="admGrade" placeholder="e.g., Grade 6" /></label>
+      <label>Parent Email<input type="email" id="admEmail" placeholder="parent@email.com" /></label>
+      <label>Academic Session
+        <select id="admPeriod"><option value="present">Present (2026–27)</option><option value="future">Future (2027–28)</option><option value="past">Past (2025–26)</option></select></label>
+      <label>Gender<select id="admGender"><option value="Male">Male</option><option value="Female">Female</option></select></label>
+      <div class="modal-actions">
+        <button id="closeAdmissionBtn" class="btn-secondary" type="button">Cancel</button>
+        <button id="saveAdmissionBtn" class="btn-primary" type="button">Admit Student</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Email Modal -->
+  <div id="emailModal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Send Email Alert</h3>
+      <label>Recipient<input type="text" id="emailToInput" placeholder="parent@email.com" /></label>
+      <label>Subject<input type="text" id="emailSubjInput" value="Academic & Fee Reminder" /></label>
+      <label>Message<input type="text" id="emailBodyInput" value="Dear Parent, please review the latest student progress and fee update." /></label>
+      <div class="modal-actions">
+        <button id="cancelEmailBtn" class="btn-secondary" type="button">Cancel</button>
+        <button id="confirmSendEmailBtn" class="btn-primary" type="button">Open in Mail App</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal">
+    <div class="modal-card">
+      <h3>🔐 Staff & Owner Login</h3>
+      <p class="subtitle">Enter your authorized school credentials.</p>
+      <label>Username<input type="text" id="loginUserInput" placeholder="owner, admin, teacher1" /></label>
+      <label>Password<input type="password" id="loginPassInput" placeholder="Password" /></label>
+      <div class="modal-actions"><button id="submitLoginBtn" class="btn-primary" type="button" style="width:100%;">Sign In</button></div>
+    </div>
+  </div>
+
+  <!-- Master Edit Modal -->
+  <div id="masterEditModal" class="modal hidden">
+    <div class="modal-card" style="max-width:480px; max-height:88vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center;"><h3 id="masterEditTitle">Edit Record</h3><button id="closeMasterEditX" class="mini-btn" type="button">✕</button></div>
+      <div id="masterEditFields" style="display:flex; flex-direction:column; gap:10px;"></div>
+      <div class="modal-actions">
+        <button id="cancelMasterEditBtn" class="btn-secondary" type="button">Cancel</button>
+        <button id="saveMasterEditBtn" class="btn-primary" type="button">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- AI Chatbot (hidden until login) -->
+  <div id="chatbot-wrapper" class="chatbot-hidden-state" style="position:fixed; bottom:20px; right:20px; z-index:9999; font-family:system-ui,-apple-system,sans-serif;">
+    <button id="chat-launcher-btn" style="display:none; background:#10b981; border:none; width:56px; height:56px; border-radius:50%; box-shadow:0 4px 15px rgba(0,0,0,.3); font-size:24px; cursor:pointer; align-items:center; justify-content:center;">💬</button>
+    <div id="school-chatbot" style="width:340px; height:440px; background:rgba(15,23,42,.85); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); box-shadow:0 8px 32px rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.1); display:flex; flex-direction:column; border-radius:12px; overflow:hidden;">
+      <div style="background:#0f172a; border-bottom:1px solid rgba(255,255,255,.1); color:#f8fafc; padding:14px; font-weight:600; font-size:14px; display:flex; align-items:center; justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:8px;"><span>🏫</span> School Assistant</div>
+        <button id="chat-minimize-btn" style="background:transparent; border:none; color:#cbd5e1; cursor:pointer; font-size:16px; font-weight:bold;">−</button>
+      </div>
+      <div id="chat-messages" style="flex:1; padding:14px; overflow-y:auto; font-size:13px; display:flex; flex-direction:column; gap:10px; background:rgba(248,250,252,.05);">
+        <div style="background:rgba(255,255,255,.1); color:#f8fafc; padding:10px 12px; border-radius:8px; align-self:flex-start; max-width:85%;">Hello! Ask me anything about classes, student records, fees, or system schedules.</div>
+      </div>
+      <form id="chat-form" style="display:flex; border-top:1px solid rgba(255,255,255,.1); padding:10px; background:#0f172a; margin:0; gap:8px;">
+        <input type="text" id="chat-input" placeholder="Type a message..." autocomplete="off" style="flex:1; padding:10px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:6px; font-size:13px; color:#f8fafc; outline:none;">
+        <button type="submit" id="chat-submit-btn" style="background:#10b981; color:#fff; border:none; padding:0 16px; border-radius:6px; font-weight:600; cursor:pointer; font-size:13px;">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="dashboard-plus.js"></script>
 </body>
 </html>

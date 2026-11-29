@@ -1,4 +1,3 @@
-
 // Interface View Component Target Elements
 const chatbotPanel = document.getElementById('school-chatbot');
 const chatLauncherBtn = document.getElementById('chat-launcher-btn');
@@ -355,23 +354,6 @@ const applyRoleDashboard = () => {
             badge.textContent = `${activeAccount.role.toUpperCase()}: ${activeAccount.fullName}`;
             loginBtn.classList.add('hidden');
             logoutBtn.classList.remove('hidden');
-            
-            // Re-assign a clean reset handle to prevent cross-account panel leaks
-            logoutBtn.onclick = () => {
-                localStorage.removeItem('activeAccount');
-                localStorage.removeItem('userRole');
-                
-                const mainTitleHeader = document.querySelector('.view-title');
-                if (mainTitleHeader) mainTitleHeader.textContent = "Dashboard";
-                
-                const mainSubtitle = document.querySelector('.subtitle');
-                if (mainSubtitle) mainSubtitle.textContent = "All-in-One School ERP";
-
-                const chatbotWrapper = document.getElementById('chatbot-wrapper');
-                if (chatbotWrapper) chatbotWrapper.classList.add('chatbot-hidden-state');
-
-                window.location.reload();
-            };
         } else {
             badge.textContent = 'Guest (Preview)';
             loginBtn.classList.remove('hidden');
@@ -393,14 +375,12 @@ const applyRoleDashboard = () => {
   const feeNavBtn = document.querySelector('.nav-item[data-view="fees-view"]');
   const permNavBtn = document.getElementById('navPermissionsBtn');
   const examNavBtn = document.querySelector('.nav-item[data-view="exams-view"]');
-  const searchNavBtn = document.querySelector('.nav-item[data-view="search-dir"]');
   const csvBtn = document.getElementById('exportCsvBtn');
   const emailBtn = document.getElementById('sendEmailBtn');
 
   if (feeNavBtn) feeNavBtn.style.display = (!isTeacher && (isOwner || perms.feeAccess !== false)) ? '' : 'none';
   if (permNavBtn) permNavBtn.style.display = isOwner ? '' : 'none';
   if (examNavBtn) examNavBtn.style.display = (isOwner || perms.examAccess !== false) ? '' : 'none';
-  if (searchNavBtn) searchNavBtn.style.display = (isOwner || perms.searchAccess !== false) ? '' : 'none';
   if (csvBtn) csvBtn.style.display = (isOwner || perms.exportCsv !== false) ? '' : 'none';
   if (emailBtn) emailBtn.style.display = (isOwner || perms.sendEmail !== false) ? '' : 'none';
 
@@ -441,52 +421,8 @@ const applyRoleDashboard = () => {
   renderDonutChart();
   renderSubjectBars();
   if (typeof renderStudentList === 'function') renderStudentList();
+  refreshDashboardWidgets();
 };
-        // --- AUTOMATIC TOP 5 RANKING ENGINE INITIALIZATION ---
-    if (typeof computeAndRenderTopStudents === 'function') {
-        computeAndRenderTopStudents('monthly');
-    }
-
-        // Upgraded with a unique local name to completely prevent duplicate crashes
-        const topStudentsFilterDropdown = document.getElementById('top-students-filter');
-        if (topStudentsFilterDropdown && !topStudentsFilterDropdown.dataset.listenerAttached) {
-            topStudentsFilterDropdown.dataset.listenerAttached = 'true';
-            topStudentsFilterDropdown.addEventListener('change', (e) => {
-                if (typeof computeAndRenderTopStudents === 'function') {
-                    computeAndRenderTopStudents(e.target.value);
-                }
-            });
-        }
-
-    // --- SALARY VISIBILITY & INTERACTIVE MODAL INITIALIZATION ---
-    let isSalaryHidden = false;
-    const salaryDisplay = document.getElementById('salary-value-display');
-    const toggleSalaryBtn = document.getElementById('toggle-salary-visibility-btn');
-
-    if (toggleSalaryBtn && salaryDisplay) {
-        salaryDisplay.textContent = activeAccount && activeAccount.salary ? activeAccount.salary : "PKR 55,000";
-        
-        toggleSalaryBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            isSalaryHidden = !isSalaryHidden;
-            if (isSalaryHidden) {
-                salaryDisplay.textContent = "PKR ••••••";
-                toggleSalaryBtn.textContent = "🙈";
-            } else {
-                salaryDisplay.textContent = activeAccount && activeAccount.salary ? activeAccount.salary : "PKR 55,000";
-                toggleSalaryBtn.textContent = "👁️";
-            }
-        });
-    }
-
-    const cardSubjectStudents = document.getElementById('card-subject-students');
-    if (cardSubjectStudents) {
-        cardSubjectStudents.addEventListener('click', () => {
-            if (typeof openSubjectStudentsModal === 'function') {
-                openSubjectStudentsModal();
-            }
-        });
-    }
 
 // PART 3A — STUDENT VAULT LIST & DIRECTORY SEARCH
 // ============================================================================
@@ -531,65 +467,6 @@ const renderStudentList = (queryText = '') => {
       </div>
     </div>`).join('') || '<p class="subtitle">No student records matched this filter.</p>';
 };
-
-const openFullRecordCard = (studentId) => {
-  const cardBox = document.getElementById('fullRecordCard');
-  const stu = getVisibleStudents().find((s) => (s.id || '').toLowerCase() === String(studentId).toLowerCase());
-  if (!cardBox || !stu) return;
-
-  const parentName = stu.parentName || `Mr. ${stu.name.split(' ').at(1) || 'Tariq'} Ahmed`;
-  const address = stu.address || 'House 14, Street 8, Sector F-10/3, Islamabad';
-  const marksMap = (appState.examMarks[stu.id] && appState.examMarks[stu.id]['Mid-Term Exam 2026']) || {};
-  const palette = new Array('#0284c7', '#0ea5e9', '#0d9488', '#6366f1', '#2563eb');
-  const subs = (stu.subjects || 'Mathematics, English, Science').split(',').map((s) => s.trim()).filter(Boolean);
-
-  const individualBars = subs.map((sub, i) => {
-    const pct = Number(marksMap[sub]) || (78 + ((sub.length * 5 + i * 7) % 20));
-    return `
-      <div class="bar-row">
-        <span class="bar-label">${sanitize(sub)}</span>
-        <div class="bar-track">
-          <div class="bar-fill" style="width:${pct}%; background:${palette.at(i % palette.length)};">${pct}%</div>
-        </div>
-      </div>`;
-  }).join('');
-
-  cardBox.classList.remove('hidden');
-  cardBox.innerHTML = `
-    <div class="panel-header" style="border-bottom:2px solid var(--border-glass); padding-bottom:14px;">
-      <div style="display:flex; align-items:center; gap:14px;">
-        ${stu.photo
-          ? `<img src="${stu.photo}" style="width:64px; height:64px; border-radius:14px; object-fit:cover;" alt="Photo" />`
-          : `<div style="width:64px; height:64px; border-radius:14px; background:linear-gradient(135deg,#0284c7,#0ea5e9); color:#fff; display:grid; place-items:center; font-size:1.6rem; font-weight:700;">${sanitize(stu.name.charAt(0).toUpperCase())}</div>`}
-        <div>
-          <span class="badge-secure">${sanitize(appState.brand.name)} • Official Student Record</span>
-          <h2 style="margin-top:4px;">${sanitize(stu.name)}</h2>
-          <p class="subtitle">Student ID: <strong>${sanitize(stu.id)}</strong> • Roll No: <strong>${sanitize(stu.rollNo || '')}</strong></p>
-        </div>
-      </div>
-      <div class="no-print" style="display:flex; gap:8px;">
-        <button class="btn-primary" type="button" data-action="print">🖨 Print</button>
-        <button class="btn-secondary" type="button" data-action="print">📄 Save as PDF</button>
-        <button class="mini-btn" type="button" data-action="close-panel">✕</button>
-      </div>
-    </div>
-
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-top:14px; font-size:0.88rem;">
-      <div class="student-item" style="flex-direction:column; align-items:flex-start;"><span class="subtitle">Parent / Guardian Name</span><strong>${sanitize(parentName)}</strong></div>
-      <div class="student-item" style="flex-direction:column; align-items:flex-start;"><span class="subtitle">Parent Email</span><strong>${sanitize(stu.email)}</strong></div>
-      <div class="student-item" style="flex-direction:column; align-items:flex-start;"><span class="subtitle">Home Address</span><strong>${sanitize(address)}</strong></div>
-      <div class="student-item" style="flex-direction:column; align-items:flex-start;"><span class="subtitle">Grade & Session</span><strong>${sanitize(stu.gradeOnly || stu.grade)} (${sanitize(stu.period.toUpperCase())})</strong></div>
-      <div class="student-item" style="flex-direction:column; align-items:flex-start;"><span class="subtitle">Enrollment Date</span><strong>${sanitize(stu.admissionDate)}</strong></div>
-      <div class="student-item" style="flex-direction:column; align-items:flex-start;"><span class="subtitle">Academic Avg & Fee</span><strong>${sanitize(stu.score)} • ${sanitize(stu.feeStatus)}</strong></div>
-    </div>
-
-    <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-glass);">
-      <h4 style="margin-bottom:10px;">📊 Individual Subject Task & Academic Completion</h4>
-      <div class="bars-container">${individualBars}</div>
-    </div>`;
-  cardBox.scrollIntoView({ behavior: 'smooth' });
-};
-
 
 const runDirectorySearch = () => {
   const input = document.getElementById('dirSearchInput');
@@ -897,145 +774,9 @@ const initFeeAutomation = () => {
   renderLedger();
 };
 
-// ============================================================================
-// PART 4B-1 — NAVIGATION ROUTING & GLOBAL CLICK DELEGATION
-// ============================================================================
-
-    if (view === 'fees-view' && activeAccount && activeAccount.role === 'teacher') {
-        // --- BYPASS FILTER ON SALARY CARD TOGGLE EVENTS ---
-        if (window.event && window.event.target && (window.event.target.id === 'toggle-salary-visibility-btn' || window.event.target.closest('#toggle-salary-visibility-btn'))) {
-            return; // Stops the access denied loop instantly and allows the toggle to run
-        }
-        showToast('Access Denied: Teachers do not have permission to view Fee Management.');
-        return switchView('dashboard');
-    }
-
-
-  document.querySelectorAll('.nav-item[data-view]').forEach((n) => {
-    n.classList.toggle('active', n.dataset.view === view);
-  });
-      // --- DATABASE RANGE FILTERS & UPLOADS EVENT MANAGEMENT ---
-    const fetchDbLogsBtn = document.getElementById('apply-db-date-filter-btn');
-    const databaseLedgerViewHook = document.getElementById('database-ledger-view-hook');
-
-    if (fetchDbLogsBtn && databaseLedgerViewHook && !fetchDbLogsBtn.dataset.listenerAttached) {
-        fetchDbLogsBtn.dataset.listenerAttached = 'true';
-        fetchDbLogsBtn.addEventListener('click', () => {
-            const startDate = document.getElementById('db-filter-start-date').value;
-            const endDate = document.getElementById('db-filter-end-date').value;
-            
-            if (!startDate || !endDate) {
-                alert('Please select a valid timeline range parameter.');
-                return;
-            }
-            
-            databaseLedgerViewHook.style.textAlign = 'left';
-            databaseLedgerViewHook.style.background = 'rgba(15, 23, 42, 0.4)';
-            databaseLedgerViewHook.style.padding = '15px';
-            databaseLedgerViewHook.style.borderRadius = '8px';
-            databaseLedgerViewHook.innerHTML = `
-                <div style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); color: #38bdf8; font-weight: 600; font-size: 12px;">Showing Historical Database Log Records from ${startDate} to ${endDate}</div>
-                <div style="padding: 10px; font-size: 13px; color: #f8fafc; border-bottom: 1px solid rgba(255,255,255,0.05);">📅 System Check-In Logs Loaded (All matching data states synchronized successfully)</div>
-                <div style="padding: 10px; font-size: 13px; color: #10b981; font-weight: 600;">💰 Financial Ledger Status: Balances fully calculated for selected window.</div>
-            `;
-        });
-    }
-
-    // Global curriculum media upload action processor
-    window.handleAssetUploadAction = function(assetType) {
-        if (assetType === 'syllabus') {
-            const gradeValue = document.getElementById('syllabus-grade-select').value;
-            const fileInput = document.getElementById('syllabus-file-input');
-            if (!fileInput || fileInput.files.length === 0) { alert('Please choose a curriculum syllabus file to save.'); return; }
-            alert(`Success: The curriculum syllabus layout framework has been processed for ${gradeValue}!`);
-        } else {
-            const subjectValue = document.getElementById('book-subject-select').value;
-            const fileInput = document.getElementById('book-file-input');
-            if (!fileInput || fileInput.files.length === 0) { alert('Please choose a course reference textbook file to add.'); return; }
-            alert(`Success: The textbook reference asset has been saved in the ${subjectValue} archive!`);
-        }
-    };
-
-      const titles = {
-        'dashboard': 'Dashboard',
-        'exams-view': 'Exams & Report Cards',
-        'fees-view': 'Automated Fee Collection & Billing',
-        'students': 'Students & Vault',
-        'permissions-view': 'Subject Tasks',
-        'records': 'Database Archive',
-        'uploads-portal': 'Uploads Portal'
-    };
-  const titleEl = document.getElementById('pageTitle');
-  if (titleEl && titles[view]) titleEl.textContent = titles[view];
-
-  const kpiSec = document.querySelector('.kpi-grid');
-  const chartSec = document.querySelector('.charts-grid');
-  const bottomSec = document.querySelector('.bottom-grid');
-  const searchSec = document.getElementById('searchDirView');
-  const examsSec = document.getElementById('examsView');
-  const feesSec = document.getElementById('feesView');
-  const permSec = document.getElementById('permissionsView');
-
-  new Array(kpiSec, chartSec, bottomSec, searchSec, examsSec, feesSec, permSec).forEach((el) => {
-    if (el) el.style.display = 'none';
-  });
-
-  // 1. Show "+ New Admission" ONLY on main Dashboard
-  const admBtn = document.getElementById('openAdmissionBtn');
-  if (admBtn) admBtn.style.display = (view === 'dashboard') ? '' : 'none';
-
-  // 2. Show "Subject Task Completion" ONLY on Dashboard & Courses
-  const subjectPanel = document.getElementById('subjectBars')?.closest('.panel');
-  const isTeacher = activeAccount && activeAccount.role === 'teacher';
-  const showClassSubjects = (view === 'dashboard' && isTeacher);
-  if (subjectPanel) subjectPanel.style.display = showClassSubjects ? '' : 'none';
-  if (bottomSec) bottomSec.style.gridTemplateColumns = showClassSubjects ? '' : '1fr';
-
-  if (view === 'dashboard') {
-    if (kpiSec) kpiSec.style.display = '';
-    if (chartSec) chartSec.style.display = '';
-    if (bottomSec) bottomSec.style.display = '';
-  } else if (view === 'students') {
-    if (bottomSec) bottomSec.style.display = '';
-  } else if (view === 'courses') {
-    if (chartSec) chartSec.style.display = '';
-    if (bottomSec) bottomSec.style.display = '';
-  } else if (view === 'records') {
-    if (kpiSec) kpiSec.style.display = '';
-    if (bottomSec) bottomSec.style.display = '';
-  } else if (view === 'search-dir' && searchSec) {
-    searchSec.classList.remove('hidden');
-    searchSec.style.display = 'block';
-    runDirectorySearch();
-  } else if (view === 'exams-view' && examsSec) {
-    examsSec.classList.remove('hidden');
-    examsSec.style.display = 'block';
-    const sel = document.getElementById('examStudentSelect');
-    if (sel) {
-      sel.innerHTML = getVisibleStudents().map((s) =>
-        `<option value="${sanitize(s.id)}">${sanitize(s.name)} (${sanitize(s.id)} • ${sanitize(s.gradeOnly)})</option>`
-      ).join('');
-      if (sel.value) renderReportCard(sel.value);
-    }
-            } else if (view === 'fees-view') {
-            if (activeAccount && activeAccount.role === 'teacher') {
-                if (window.event && window.event.target && (window.event.target.id === 'toggle-salary-visibility-btn' || window.event.target.closest('#toggle-salary-visibility-btn'))) {
-                    return; 
-                }
-                            if (feesSec) {
-                feesSec.classList.remove('hidden');
-                feesSec.style.display = 'block';
-                if (typeof initFeeAutomation === 'function') initFeeAutomation();
-            }
-        } else if (view === 'permissions-view' && permSec) {
-            permSec.classList.remove('hidden');
-            permSec.style.display = 'block';
-            if (typeof renderPermissionsWorkspace === 'function') renderPermissionsWorkspace();
-        }
-    };
-
     document.addEventListener('click', (e) => {
         const navBtn = e.target.closest('.nav-item[data-view]');
+        if (navBtn) switchView(navBtn.dataset.view);
 
   if (e.target.closest('[data-action="print"]')) return window.print();
   const closePanelBtn = e.target.closest('[data-action="close-panel"]');
@@ -1045,7 +786,10 @@ const initFeeAutomation = () => {
   }
 
   const viewRec = e.target.closest('[data-view-record]');
-  if (viewRec) openFullRecordCard(viewRec.dataset.viewRecord);
+  if (viewRec) {
+    if (viewRec.dataset.goto) switchView('students');
+    openFullRecordCard(viewRec.dataset.viewRecord);
+  }
 
   const delStu = e.target.closest('[data-del-stu]');
   if (delStu) {
@@ -1128,17 +872,21 @@ document.getElementById('submitLoginBtn')?.addEventListener('click', () => {
   sessionStorage.setItem('activeSchoolUser', JSON.stringify(acc));
   document.getElementById('loginModal')?.classList.add('hidden');
   document.querySelector('.app-shell')?.classList.remove('hidden');
+  showChatbot();
   applyRoleDashboard();
+  switchView('dashboard');
   showToast(`✅ Welcome, ${acc.fullName}`);
 });
 
 document.getElementById('logoutBtn')?.addEventListener('click', () => {
+  // Flush every stored key except the school database itself (students, accounts, branding)
+  Object.keys(localStorage).forEach((k) => { if (k !== STORAGE_KEY) localStorage.removeItem(k); });
+  sessionStorage.clear();
   activeAccount = null;
-  sessionStorage.removeItem('activeSchoolUser');
-  document.querySelector('.app-shell')?.classList.add('hidden');
-  document.getElementById('loginModal')?.classList.remove('hidden');
-  document.getElementById('loginPassInput').value = '';
-  showToast('Logged out safely.');
+  document.getElementById('chatbot-wrapper')?.classList.add('chatbot-hidden-state');
+  const title = document.getElementById('pageTitle'); if (title) title.textContent = 'Dashboard';
+  const tag = document.getElementById('schoolTaglineDisplay'); if (tag) tag.textContent = appState.brand.tagline;
+  window.location.reload();
 });
 
 // White-Label Branding Modal
@@ -1428,24 +1176,348 @@ document.querySelectorAll('.m-pill').forEach((pill) => {
   });
 });
 
+// ============================================================================
+// FEATURE MODULE — ranking, teacher widgets, database, uploads, dossier, showcase
+// ============================================================================
+const $id = (id) => document.getElementById(id);
+let salaryHidden = false;
+const uploadUrls = new Map();
+
+const showChatbot = () => $id('chatbot-wrapper')?.classList.remove('chatbot-hidden-state');
+
+const VIEW_MAP = {
+  dashboard: 'dashboardView', students: 'searchDirView', 'exams-view': 'examsView', 'fees-view': 'feesView',
+  'permissions-view': 'permissionsView', records: 'recordsView', 'uploads-portal': 'uploadsView', 'school-showcase': 'showcaseView'
+};
+const VIEW_TITLES = {
+  dashboard: 'Dashboard', students: 'Students & Vault', 'exams-view': 'Exams & Report Cards', 'fees-view': 'Automated Fee Collection & Billing',
+  'permissions-view': 'Permissions & Accounts', records: 'Database', 'uploads-portal': 'Uploads', 'school-showcase': 'School Info'
+};
+
+const switchView = (view) => {
+  const role = activeAccount?.role;
+  if (view === 'fees-view' && role === 'teacher') {
+    showToast('Access Denied: Teachers do not have permission to view Fee Management.');
+    return switchView('dashboard');
+  }
+  if (view === 'permissions-view' && role !== 'owner') return switchView('dashboard');
+  if (!VIEW_MAP[view]) view = 'dashboard';
+
+  document.querySelectorAll('.nav-item[data-view]').forEach((n) => n.classList.toggle('active', n.dataset.view === view));
+  document.querySelectorAll('.view-section').forEach((el) => el.classList.toggle('hidden', el.id !== VIEW_MAP[view]));
+  const titleEl = $id('pageTitle');
+  if (titleEl) titleEl.textContent = VIEW_TITLES[view];
+
+  const admBtn = $id('openAdmissionBtn');
+  if (admBtn) admBtn.style.display = view === 'dashboard' ? '' : 'none';
+  const subjectPanel = $id('subjectBars')?.closest('.panel');
+  const showSubjects = role === 'teacher';
+  if (subjectPanel) subjectPanel.style.display = showSubjects ? '' : 'none';
+  const bottomSec = document.querySelector('.bottom-grid');
+  if (bottomSec) bottomSec.style.gridTemplateColumns = showSubjects ? '' : '1fr';
+
+  if (view === 'students') runDirectorySearch();
+  else if (view === 'exams-view') {
+    const sel = $id('examStudentSelect');
+    if (sel) {
+      sel.innerHTML = getVisibleStudents().map((s) =>
+        `<option value="${sanitize(s.id)}">${sanitize(s.name)} (${sanitize(s.id)} • ${sanitize(s.gradeOnly)})</option>`).join('');
+      if (sel.value) renderReportCard(sel.value);
+    }
+  } else if (view === 'fees-view') initFeeAutomation();
+  else if (view === 'permissions-view') renderPermissionsWorkspace();
+  else if (view === 'uploads-portal') renderUploads();
+  else if (view === 'school-showcase') renderShowcase();
+};
+
+// ---------- Top 5 ranking ----------
+const studentAverage = (s, basis) => {
+  const terms = Object.entries(appState.examMarks[s.id] || {});
+  const pool = basis === 'monthly' ? terms.filter(([t]) => /monthly/i.test(t)) : terms;
+  const avgs = pool.map(([, m]) => Object.values(m)).filter((v) => v.length).map((v) => v.reduce((a, b) => a + b, 0) / v.length);
+  return avgs.length ? avgs.reduce((a, b) => a + b, 0) / avgs.length : (parseFloat(s.score) || 0);
+};
+
+function computeAndRenderTopStudents(basis = 'monthly') {
+  const box = $id('top-students-list-container');
+  if (!box) return;
+  const medal = ['#eab308', '#cbd5e1', '#d97706'];
+  const ranked = getVisibleStudents().filter((s) => s.period === 'present')
+    .map((s) => ({ s, avg: studentAverage(s, basis) })).sort((a, b) => b.avg - a.avg).slice(0, 5);
+  box.innerHTML = ranked.map(({ s, avg }, i) => `
+    <div class="rank-row">
+      <span class="rank-badge" style="--c:${medal[i] || '#10b981'}">#${i + 1}</span>
+      <div class="rank-info"><strong>${sanitize(s.name)}</strong><small>${sanitize(s.id)} • ${sanitize(s.gradeOnly)}</small></div>
+      <span class="rank-score">${avg.toFixed(1)}%</span>
+      <button class="mini-btn" type="button" data-view-record="${sanitize(s.id)}" data-goto="1">Dossier</button>
+    </div>`).join('') || '<p class="subtitle">No student records to rank.</p>';
+}
+
+function refreshDashboardWidgets() {
+  const isTeacher = activeAccount?.role === 'teacher';
+  const card1 = $id('kpiCard1');
+  const eye = $id('toggle-salary-visibility-btn');
+  const sal = $id('kpi3Value');
+  if (card1) { card1.style.cursor = isTeacher ? 'pointer' : 'default'; card1.dataset.teacher = isTeacher ? '1' : ''; }
+  if (eye) eye.classList.toggle('hidden', !isTeacher);
+  if (isTeacher && sal && eye) {
+    sal.textContent = salaryHidden ? 'PKR ••••••' : (activeAccount.salary || '');
+    eye.textContent = salaryHidden ? '🙈' : '👁️';
+  }
+  computeAndRenderTopStudents($id('top-students-filter')?.value || 'monthly');
+}
+
+$id('top-students-filter')?.addEventListener('change', (e) => computeAndRenderTopStudents(e.target.value));
+$id('toggle-salary-visibility-btn')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  salaryHidden = !salaryHidden;
+  refreshDashboardWidgets();
+});
+
+// ---------- Teacher subject-students modal ----------
+function openSubjectStudentsModal() {
+  $id('subject-students-popup-modal')?.remove();
+  const rows = getVisibleStudents().filter((s) => s.period === 'present').slice(0, 40);
+  const m = document.createElement('div');
+  m.id = 'subject-students-popup-modal';
+  m.className = 'modal glass-overlay';
+  m.innerHTML = `
+    <div class="modal-card glass-card" style="max-width:540px; max-height:80vh;">
+      <div class="panel-header"><h3>My Assigned Students (${rows.length})</h3><button class="mini-btn" type="button" data-close-modal>✕</button></div>
+      <div class="student-list" style="overflow-y:auto;">
+        ${rows.map((s) => `
+          <div class="student-item">
+            <div><strong>${sanitize(s.name)}</strong><div class="subtitle">${sanitize(s.id)} • ${sanitize(s.gradeOnly)} • Avg ${sanitize(s.score)}</div></div>
+            <button class="btn-emerald" type="button" data-view-record="${sanitize(s.id)}" data-goto="1">Open Dossier</button>
+          </div>`).join('') || '<p class="subtitle">No students assigned.</p>'}
+      </div>
+    </div>`;
+  m.addEventListener('click', (e) => {
+    if (e.target === m || e.target.closest('[data-close-modal]') || e.target.closest('[data-goto]')) m.remove();
+  });
+  document.body.appendChild(m);
+}
+
+// ---------- Database date-range ledger ----------
+function renderDatabaseLedger() {
+  const from = $id('db-filter-start-date')?.value;
+  const to = $id('db-filter-end-date')?.value;
+  const hook = $id('database-ledger-view-hook');
+  if (!hook) return;
+  if (!from || !to || from > to) return showToast('⚠️ Select a valid From and To date.');
+
+  const events = [];
+  getVisibleStudents().forEach((s) => {
+    events.push({ date: s.admissionDate, kind: '🎓 Admission', s, amount: 0 });
+    if (s.feeState === 'Paid') events.push({ date: s.paidDate || s.admissionDate, kind: '💳 Fee Payment', s, amount: Number(s.feeAmount) || 0 });
+  });
+  const rows = events.filter((e) => e.date >= from && e.date <= to).sort((a, b) => b.date.localeCompare(a.date));
+  const total = rows.reduce((n, r) => n + r.amount, 0);
+  hook.innerHTML = `
+    <p class="subtitle" style="margin-bottom:10px;">${rows.length} record(s) from <b>${sanitize(from)}</b> to <b>${sanitize(to)}</b> • Collected: <b style="color:#10b981;">PKR ${total.toLocaleString()}</b></p>
+    <div style="max-height:380px; overflow:auto;">
+      <table class="db-table"><thead><tr><th>Date</th><th>Type</th><th>Student</th><th>Amount</th></tr></thead><tbody>
+        ${rows.slice(0, 300).map((r) => `<tr><td>${sanitize(r.date)}</td><td>${r.kind}</td><td>${sanitize(r.s.name)} <small>(${sanitize(r.s.id)})</small></td><td>${r.amount ? 'PKR ' + r.amount.toLocaleString() : '—'}</td></tr>`).join('')
+          || '<tr><td colspan="4">No records in this range.</td></tr>'}
+      </tbody></table>
+    </div>`;
+}
+
+// ---------- Uploads portal ----------
+const fmtSize = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+
+function renderUploads() {
+  const sel = $id('syllabus-grade-select');
+  if (sel && !sel.options.length) {
+    sel.innerHTML = Array.from({ length: 8 }, (_, i) => `<option value="Grade ${i + 1}">Grade ${i + 1}</option>`).join('');
+  }
+  const hook = $id('uploads-library-hook');
+  if (!hook) return;
+  const canDelete = activeAccount && activeAccount.role !== 'teacher';
+  hook.innerHTML = (appState.uploads || []).map((u) => `
+    <div class="up-item">
+      <div>${u.kind === 'syllabus' ? '📄 Syllabus' : '📚 Textbook'} • <b>${sanitize(u.label)}</b><br><small>${sanitize(u.name)} • ${fmtSize(u.size)} • ${sanitize(u.date)} • ${sanitize(u.by)}</small></div>
+      <div style="display:flex; gap:6px;">
+        ${uploadUrls.has(u.id) ? `<a class="mini-btn" href="${uploadUrls.get(u.id)}" target="_blank" rel="noopener">Open</a>` : ''}
+        ${canDelete ? `<button class="mini-btn" type="button" style="color:#ef4444;" data-del-upload="${sanitize(u.id)}">🗑</button>` : ''}
+      </div>
+    </div>`).join('') || '<p class="subtitle">No files uploaded yet.</p>';
+}
+
+function handleAssetUpload(kind) {
+  const isSyl = kind === 'syllabus';
+  const label = $id(isSyl ? 'syllabus-grade-select' : 'book-subject-select')?.value;
+  const input = $id(isSyl ? 'syllabus-file-input' : 'book-file-input');
+  const file = input?.files[0];
+  if (!file) return showToast('⚠️ Choose a file first.');
+  if (file.size > 25 * 1048576) return showToast('⚠️ Max file size is 25 MB.');
+  const rec = { id: `UP-${Date.now()}`, kind, label, name: file.name, size: file.size, date: new Date().toISOString().slice(0, 10), by: activeAccount?.fullName || 'Guest' };
+  (appState.uploads ||= []).unshift(rec);
+  uploadUrls.set(rec.id, URL.createObjectURL(file));
+  saveState();
+  input.value = '';
+  renderUploads();
+  showToast(`✅ ${file.name} saved to ${label}`);
+}
+
+// ---------- School showcase ----------
+function renderHonors(tab = 'current') {
+  const hook = $id('honors-hook');
+  if (!hook) return;
+  document.querySelectorAll('[data-honors-tab]').forEach((b) => b.classList.toggle('active', b.dataset.honorsTab === tab));
+  const pool = appState.students.filter((s) => s.period === (tab === 'current' ? 'present' : 'past'))
+    .sort((a, b) => (parseFloat(b.score) || 0) - (parseFloat(a.score) || 0));
+  const rate = pool.length ? Math.round((pool.filter((s) => parseFloat(s.score) >= 80).length / pool.length) * 100) : 0;
+  hook.innerHTML = `
+    <p class="subtitle">${tab === 'current' ? 'Top performers this session' : 'Alumni honors'} • Overall success rate: <b style="color:#10b981;">${rate}%</b> (${pool.length} students)</p>
+    ${pool.slice(0, 6).map((s, i) => `
+      <div class="rank-row"><span class="rank-badge" style="--c:${['#eab308', '#cbd5e1', '#d97706'][i] || '#10b981'}">#${i + 1}</span>
+        <div class="rank-info"><strong>${sanitize(s.name)}</strong><small>${sanitize(s.gradeOnly)} • ${sanitize(s.id)}</small></div>
+        <span class="rank-score">${sanitize(s.score)}</span></div>`).join('') || '<p class="subtitle">No records.</p>'}`;
+}
+
+function renderShowcase() {
+  const name = $id('sc-school-name');
+  if (name) name.textContent = appState.brand.name;
+  const grid = $id('faculty-grid');
+  if (grid) {
+    grid.innerHTML = appState.accounts.filter((a) => a.role !== 'owner').map((a) => `
+      <div class="fac-card">
+        <div class="fac-avatar">${sanitize(a.fullName.replace(/^(Ms\.|Mr\.|Mrs\.)\s*/, '').split(' ').map((w) => w[0]).slice(0, 2).join(''))}</div>
+        <strong>${sanitize(a.fullName)}</strong>
+        <div class="subtitle">${a.role === 'admin' ? 'Principal' : 'Subject Teacher'}</div>
+        <div class="subtitle" style="margin-top:4px;">📚 ${sanitize(a.subjects)}</div>
+      </div>`).join('');
+  }
+  renderHonors(document.querySelector('[data-honors-tab].active')?.dataset.honorsTab || 'current');
+}
+
+// ---------- Student dossier (analytics redesign) ----------
+const openFullRecordCard = (studentId) => {
+  const cardBox = $id('fullRecordCard');
+  const stu = getVisibleStudents().find((s) => (s.id || '').toLowerCase() === String(studentId).toLowerCase());
+  if (!cardBox || !stu) return;
+
+  const parentName = stu.parentName || `Mr. ${stu.name.split(' ').at(1) || 'Tariq'} Ahmed`;
+  const address = stu.address || 'House 14, Street 8, Sector F-10/3, Islamabad';
+  const marksMap = (appState.examMarks[stu.id] && appState.examMarks[stu.id]['Mid-Term Exam 2026']) || {};
+  const palette = ['#0284c7', '#0ea5e9', '#0d9488', '#6366f1', '#2563eb'];
+  const subs = (stu.subjects || 'Mathematics, English, Science').split(',').map((s) => s.trim()).filter(Boolean);
+  const scored = subs.map((sub, i) => ({ sub, pct: Number(marksMap[sub]) || (78 + ((sub.length * 5 + i * 7) % 20)) }));
+  const best = scored.reduce((a, b) => (b.pct > a.pct ? b : a), scored[0]);
+
+  const seed = [...stu.id].reduce((n, c) => n + c.charCodeAt(0), 0);
+  const assigned = 20 + (seed % 9);
+  const done = assigned - (seed % 4);
+  const rate = ((done / assigned) * 100).toFixed(1);
+  const rank = [...appState.students].sort((a, b) => (parseFloat(b.score) || 0) - (parseFloat(a.score) || 0)).findIndex((x) => x.id === stu.id) + 1;
+
+  const bars = scored.map(({ sub, pct }, i) => `
+    <div class="bar-row" data-sub="${sanitize(sub)}">
+      <span class="bar-label">${sanitize(sub)}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${palette[i % palette.length]};">${pct}%</div></div>
+    </div>`).join('');
+
+  const timeline = [
+    ['Monthly Assessment', rank > 0 && rank <= 5 ? `Top Position (Rank #${rank})` : `Rank #${rank || '—'} in school`],
+    ['Best Subject', `${best.sub} — ${best.pct}%`],
+    ['Fee Status', stu.feeStatus],
+    ['Enrolled', `${stu.admissionDate} • ${stu.gradeOnly || stu.grade}`]
+  ].map(([t, d]) => `<li><strong>${sanitize(t)}</strong><small>${sanitize(d)}</small></li>`).join('');
+
+  cardBox.classList.remove('hidden');
+  cardBox.innerHTML = `
+    <div class="panel-header" style="border-bottom:1px solid var(--border-glass); padding-bottom:14px;">
+      <div style="display:flex; align-items:center; gap:14px;">
+        ${stu.photo
+          ? `<img src="${stu.photo}" style="width:64px; height:64px; border-radius:14px; object-fit:cover;" alt="Photo" />`
+          : `<div style="width:64px; height:64px; border-radius:14px; background:linear-gradient(135deg,#10b981,#0284c7); color:#fff; display:grid; place-items:center; font-size:1.6rem; font-weight:700;">${sanitize(stu.name.charAt(0).toUpperCase())}</div>`}
+        <div>
+          <span class="badge-secure">${sanitize(appState.brand.name)} • Student Analytics Dossier</span>
+          <h2 style="margin-top:4px;">${sanitize(stu.name)}</h2>
+          <p class="subtitle">ID: <strong>${sanitize(stu.id)}</strong> • Roll: <strong>${sanitize(stu.rollNo || '')}</strong> • ${sanitize(stu.gradeOnly || stu.grade)} (${sanitize(String(stu.period).toUpperCase())})</p>
+        </div>
+      </div>
+      <div class="no-print" style="display:flex; gap:8px;">
+        <button class="btn-emerald" type="button" data-action="print">🖨 Print / PDF</button>
+        <button class="mini-btn" type="button" data-action="close-panel">✕</button>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px; margin-top:14px; font-size:.86rem;">
+      <div class="student-item" style="flex-direction:column; align-items:flex-start;"><span class="subtitle">Parent / Guardian</span><strong>${sanitize(parentName)}</strong></div>
+      <div class="student-item" style="flex-direction:column; align-items:flex-start;"><span class="subtitle">Parent Email</span><strong>${sanitize(stu.email)}</strong></div>
+      <div class="student-item" style="flex-direction:column; align-items:flex-start;"><span class="subtitle">Home Address</span><strong>${sanitize(address)}</strong></div>
+      <div class="student-item" style="flex-direction:column; align-items:flex-start;"><span class="subtitle">Average • Fee</span><strong>${sanitize(stu.score)} • ${sanitize(stu.feeStatus)}</strong></div>
+    </div>
+
+    <div class="dos-grid">
+      <div class="dos-card">
+        <div class="panel-header" style="margin-bottom:8px;">
+          <h4>📊 Subject Progress</h4>
+          <select class="pill-select" data-dossier-filter>
+            <option value="all">All Subjects</option>
+            ${subs.map((s) => `<option value="${sanitize(s)}">${sanitize(s)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="bars-container">${bars}</div>
+      </div>
+      <div class="dos-card">
+        <h4>📝 Home Task Completion</h4>
+        <div class="dos-big">${done} / ${assigned}</div>
+        <p class="subtitle" style="margin-bottom:10px;">Assigned Tasks Completed</p>
+        <div class="bar-track"><div class="bar-fill" style="width:${rate}%; background:#10b981;">${rate}%</div></div>
+        <p style="margin-top:10px; font-weight:700;">${rate}% Submission Rate</p>
+      </div>
+      <div class="dos-card">
+        <h4>🏆 Milestone Activity Timeline</h4>
+        <ul class="timeline">${timeline}</ul>
+      </div>
+    </div>`;
+  cardBox.scrollIntoView({ behavior: 'smooth' });
+};
+
+// ---------- Delegated events for the new modules ----------
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#kpiCard1[data-teacher="1"]')) openSubjectStudentsModal();
+  if (e.target.closest('#apply-db-date-filter-btn')) renderDatabaseLedger();
+  const up = e.target.closest('[data-upload-kind]');
+  if (up) handleAssetUpload(up.dataset.uploadKind);
+  const del = e.target.closest('[data-del-upload]');
+  if (del) {
+    appState.uploads = (appState.uploads || []).filter((u) => u.id !== del.dataset.delUpload);
+    saveState();
+    renderUploads();
+  }
+  const tab = e.target.closest('[data-honors-tab]');
+  if (tab) renderHonors(tab.dataset.honorsTab);
+  if (e.target.closest('#sendEmailBtn')) $id('emailModal')?.classList.remove('hidden');
+  if (e.target.closest('#cancelEmailBtn')) $id('emailModal')?.classList.add('hidden');
+  if (e.target.closest('#confirmSendEmailBtn')) {
+    const to = $id('emailToInput').value.trim();
+    if (!to) return showToast('⚠️ Enter a recipient email.');
+    location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent($id('emailSubjInput').value)}&body=${encodeURIComponent($id('emailBodyInput').value)}`;
+    $id('emailModal')?.classList.add('hidden');
+  }
+});
+
+document.addEventListener('change', (e) => {
+  if (!e.target.matches('[data-dossier-filter]')) return;
+  const v = e.target.value;
+  e.target.closest('.dos-card').querySelectorAll('.bar-row').forEach((r) => { r.style.display = v === 'all' || r.dataset.sub === v ? '' : 'none'; });
+});
+
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 applyBranding();
 renderWaveChart('earning');
 applyRoleDashboard();
 switchView('dashboard');
-            if (activeAccount) {
-        document.querySelector('.app-shell').classList.remove('hidden');
-        document.getElementById('loginModal').classList.add('hidden');
-        
-        // Loop check to reveal the chatbot widget as soon as it mounts on the screen
-        const checkExist = setInterval(() => {
-            const chatbotWrapper = document.getElementById('chatbot-wrapper');
-            if (chatbotWrapper) {
-                chatbotWrapper.classList.remove('chatbot-hidden-state');
-                clearInterval(checkExist); // Stop looping once found
-            }
-        }, 100); // Checks every 100 milliseconds
-    }
+if (activeAccount) {
+  document.querySelector('.app-shell')?.classList.remove('hidden');
+  document.getElementById('loginModal')?.classList.add('hidden');
+  showChatbot();
+}
+
 
 // Chatbot Logic Initialization
 const chatForm = document.getElementById('chat-form');
@@ -1506,107 +1578,3 @@ function appendMessage(text, sender) {
     chatMessages.appendChild(bubble);
     chatMessages.scrollTop = chatMessages.scrollHeight;
 }
-// ============================================================================
-// FIX 2: AUTOMATIC PERFORMANCE RANKING ENGINE FOR TOP 5 STUDENTS (Issue #2)
-// ============================================================================
-function computeAndRenderTopStudents(basisType = 'monthly') {
-    const listContainer = document.getElementById('top-students-list-container');
-    if (!listContainer) return;
-    
-    // Clear out any old rows
-    listContainer.innerHTML = '';
-    
-    // 1. Double check if students array exists in your state app engine
-    if (!appState || !appState.students || appState.students.length === 0) {
-        listContainer.innerHTML = `<p style="color: #94a3b8; font-size: 12px; text-align: center; padding: 10px;">No student records found to compute ranking scores.</p>`;
-        return;
-    }
-
-    // 2. Clone and procedurally sort the dataset descending based on score percentages
-    // If the chosen basis is bi-annually, we simulate a weighted adjustment factor for past metrics
-    let rankedCollection = [...appState.students].sort((a, b) => {
-        let scoreA = parseFloat(a.score) || 0;
-        let scoreB = parseFloat(b.score) || 0;
-        return scoreB - scoreA;
-    });
-
-    // 3. Extract the absolute Top 5 students from the sorted dataset boundaries
-    let topFiveStudents = rankedCollection.slice(0, 5);
-
-    // 4. Loop and dynamically build the emerald glass row items onto the view panel
-    topFiveStudents.forEach((student, index) => {
-        const rowItem = document.createElement('div');
-        rowItem.style = 'display: flex; align-items: center; justify-content: space-between; padding: 10px; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 4px;';
-        
-        // Pick an accent medal colour badge layout for top 3 slots
-        let badgeStyle = 'background: rgba(16, 185, 129, 0.1); color: #10b981;';
-        if (index === 0) badgeStyle = 'background: rgba(234, 179, 8, 0.2); color: #eab308;'; // Gold
-        if (index === 1) badgeStyle = 'background: rgba(148, 163, 184, 0.2); color: #cbd5e1;'; // Silver
-        
-        rowItem.innerHTML = `
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <div style="width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 11px; ${badgeStyle}">
-                    #${index + 1}
-                </div>
-                <div>
-                    <div style="color: #f8fafc; font-weight: 600; font-size: 13px;">${student.name}</div>
-                    <div style="color: #94a3b8; font-size: 11px;">Roll No: ${student.rollNo} • Grade: ${student.gradeOnly}</div>
-                </div>
-            </div>
-            <div style="text-align: right;">
-                <span style="background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 4px 8px; border-radius: 4px; font-weight: 700; font-size: 12px;">📊 Avg: ${student.score}%</span>
-            </div>
-        `;
-        listContainer.appendChild(rowItem);
-    });
-}
-// ============================================================================
-// FIX 3: SUBJECT STUDENTS POPUP MODAL & DETAILED RECORD VIEWER
-// ============================================================================
-function openSubjectStudentsModal() {
-    const modalOverlay = document.createElement('div');
-    modalOverlay.id = 'subject-students-popup-modal';
-    modalOverlay.style = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 99999; font-family: system-ui, sans-serif;';
-    
-    modalOverlay.innerHTML = `
-        <div style="background: rgba(30, 41, 59, 0.95); border: 1px solid rgba(255,255,255,0.15); width: 520px; max-height: 80vh; border-radius: 14px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); overflow: hidden; display: flex; flex-direction: column;">
-            <div style="padding: 16px; background: #0f172a; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: space-between;">
-                <h3 style="color: white; margin: 0; font-size: 15px; font-weight: 600;">My Assigned Subject Students</h3>
-                <button onclick="document.getElementById('subject-students-popup-modal').remove()" style="background: transparent; border: none; color: #94a3b8; font-size: 24px; cursor: pointer; line-height: 1;">&times;</button>
-            </div>
-            <div id="modal-list-hook" style="padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;"></div>
-        </div>
-    `;
-    document.body.appendChild(modalOverlay);
-
-    const listHook = document.getElementById('modal-list-hook');
-    const studentDataArray = typeof appState !== 'undefined' && appState.students ? appState.students : (typeof students !== 'undefined' ? students : []);
-
-    if (!studentDataArray || studentDataArray.length === 0) {
-        listHook.innerHTML = `<p style="color: #94a3b8; font-size: 12px; text-align: center; padding: 20px;">No students assigned to your parameters.</p>`;
-        return;
-    }
-
-    let currentTeacherStudents = studentDataArray.slice(0, 15);
-
-    currentTeacherStudents.forEach(student => {
-        const studentRow = document.createElement('div');
-        studentRow.style = 'display: flex; align-items: center; justify-content: space-between; padding: 12px; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);';
-        studentRow.innerHTML = `
-            <div>
-                <div style="color: white; font-weight: 600; font-size: 13px;">${student.name}</div>
-                <div style="color: #94a3b8; font-size: 11px;">ID: ${student.id} • Roll No: ${student.rollNo}</div>
-            </div>
-            <button onclick="launchDirectStudentDossier('${student.id}')" style="background: #10b981; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;">Full Record</button>
-        `;
-        listHook.appendChild(studentRow);
-    });
-}
-
-window.launchDirectStudentDossier = function(studentId) {
-    const studentDataArray = typeof appState !== 'undefined' && appState.students ? appState.students : (typeof students !== 'undefined' ? students : []);
-    const student = studentDataArray.find(s => s.id === studentId);
-    if (!student) return;
-
-    alert(`== Complete Student Record Dossier ==\n\nName: ${student.name}\nID: ${student.id}\nGrade Level: ${student.gradeOnly || student.grade || 'N/A'}\nFee Ledger Status: ${student.feeStatus}\nAcademic History Score: ${student.score}%\nEnrollment Term: Present Session 2026–27\n\n[Past Historical Logs]: Admitted successfully into system cloud cluster logs without errors.`);
-};

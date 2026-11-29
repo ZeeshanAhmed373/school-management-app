@@ -41,7 +41,7 @@
         <button class="qa-chip" data-go="fees-view">💳 Fees</button>
         <button class="qa-chip" data-go="exams-view">📝 Exams</button>
         <button class="qa-chip" data-go="email">✉️ Email</button>
-        <button class="qa-chip" data-go="search-dir">🔍 Search (Ctrl+K)</button>
+        <button class="qa-chip" data-go="students">🔍 Search (Ctrl+K)</button>
       </div>`;
     grid.before(strip);
     strip.addEventListener('click', e => {
@@ -60,17 +60,6 @@
     addEventListener('online', net); addEventListener('offline', net);
   }
 
-  /* 3. KPI cards: click-through + 3D tilt */
-  const kpiRoutes = { kpiCard2: 'fees-view', kpiCard4: 'search-dir' };
-  $$('.kpi-card').forEach(card => {
-    card.addEventListener('mousemove', e => {
-      const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      card.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-4px)`;
-    });
-    card.addEventListener('mouseleave', () => (card.style.transform = ''));
-    card.addEventListener('click', () => goView(kpiRoutes[card.id] || 'fees-view'));
-  });
-
   /* 4. Collapsible sidebar */
   const bar = $('.controls-bar');
   if (bar) {
@@ -83,7 +72,7 @@
   /* 5. Keyboard shortcuts: Ctrl/Cmd+K = search, Esc = close modals */
   addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault(); goView('search-dir'); setTimeout(() => $('#dirSearchInput')?.focus(), 50);
+      e.preventDefault(); goView('students'); setTimeout(() => $('#dirSearchInput')?.focus(), 50);
     }
     if (e.key === 'Escape') $$('.modal:not(.hidden):not(#loginModal)').forEach(m => m.classList.add('hidden'));
   });
