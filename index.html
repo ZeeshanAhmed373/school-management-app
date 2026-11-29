@@ -62,6 +62,8 @@
 
     @media (max-width: 920px) { .dos-grid, .up-grid, .sc-hero { grid-template-columns: 1fr; } }
   </style>
+  <script src="https://unpkg.com"></script>
+
 </head>
 <body>
   <div class="app-shell hidden">
@@ -294,7 +296,9 @@
       <div class="view-section hidden" id="showcaseView">
         <section class="panel glass-card sc-section">
           <div class="panel-header"><h3>Section A • About the School</h3></div>
-          <div class="jitter-slot">[Insert Jitter.video Motion Graphic Loop Here]</div>
+          <div class="jitter-slot"><!-- Interactive Live Lottie Motion Player -->
+<lottie-player src="school-motion.json" background="transparent" speed="1" style="width: 100%; height: 220px;" loop autoplay></lottie-player>
+</div>
           <div class="sc-hero">
             <div>
               <h2 id="sc-school-name" style="margin-bottom:8px;">Our School</h2>
@@ -312,13 +316,15 @@
 
         <section class="panel glass-card sc-section">
           <div class="panel-header"><h3>Section B • Faculty Directory</h3></div>
-          <div class="jitter-slot">[Insert Jitter.video Motion Graphic Loop Here]</div>
+          <div class="jitter-slot"><lottie-player src="faculty-motion.json" background="transparent" speed="1" style="width: 100%; height: 220px;" loop autoplay></lottie-player>
+</div>
           <div id="faculty-grid" class="fac-grid"></div>
         </section>
 
         <section class="panel glass-card sc-section">
           <div class="panel-header"><h3>Section C • Exceptional Students Ledger</h3></div>
-          <div class="jitter-slot">[Insert Jitter.video Motion Graphic Loop Here]</div>
+          <div class="jitter-slot"><lottie-player src="students-motion.json" background="transparent" speed="1" style="width: 100%; height: 220px;" loop autoplay></lottie-player>
+</div>
           <div class="tab-row">
             <button class="tab-btn active" type="button" data-honors-tab="current">Current Academic Toppers</button>
             <button class="tab-btn" type="button" data-honors-tab="alumni">Past Alumni Records</button>
